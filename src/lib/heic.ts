@@ -51,11 +51,27 @@ export async function estHeic(fichier: Blob, nom = ''): Promise<boolean> {
  * Renvoie `null` si personne n'y arrive : à l'appelant de décider quoi faire
  * du fichier d'origine — surtout pas de le jeter.
  */
-export async function decoder(fichier: Blob, heic: boolean): Promise<ImageBitmap | null> {
+type ImageDecodee = ImageBitmap | (HTMLImageElement & { close: () => void });
+
+export async function decoder(fichier: Blob, heic: boolean): Promise<ImageDecodee | null> {
   // 1. Le navigateur d'abord. Sur iPhone, il sait lire le HEIC tout seul.
   try {
     return await createImageBitmap(fichier);
   } catch {
+    // Certains Safari savent afficher l'image sans savoir créer un bitmap.
+  }
+  const url = URL.createObjectURL(fichier);
+  try {
+    const image = new Image();
+    await new Promise<void>((resolve, reject) => {
+      const timeout = window.setTimeout(() => reject(new Error('Décodage trop long')), 20_000);
+      image.onload = () => { window.clearTimeout(timeout); resolve(); };
+      image.onerror = () => { window.clearTimeout(timeout); reject(new Error('Image illisible')); };
+      image.src = url;
+    });
+    return Object.assign(image, { close: () => URL.revokeObjectURL(url) });
+  } catch {
+    URL.revokeObjectURL(url);
     if (!heic) return null;
   }
 
@@ -87,7 +103,7 @@ export function enJpg(nom: string): string {
  * reconnaître quelqu'un le soir venu.
  */
 export async function versJpeg(
-  bitmap: ImageBitmap,
+  bitmap: ImageDecodee,
   nom: string,
   maxCote = 1600,
   qualite = 0.86,
@@ -101,6 +117,8 @@ export async function versJpeg(
   const contexte = toile.getContext('2d');
   if (!contexte) return null;
 
+  contexte.fillStyle = '#ffffff';
+  contexte.fillRect(0, 0, toile.width, toile.height);
   contexte.drawImage(bitmap, 0, 0, toile.width, toile.height);
 
   const blob = await new Promise<Blob | null>((resoudre) =>

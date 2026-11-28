@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
+import sharp from 'sharp';
 import { env } from '@/lib/env';
 import { supabaseAdmin } from '@/lib/supabase';
 import { clientIp, corsHeaders, rateLimit } from '@/lib/security';
 import { formatDe } from '@/lib/format-image';
+import { preparePhoto } from '@/lib/prepare-photo';
+import { PHOTO_INPUT_MAX_BYTES, PHOTO_FORMATS } from '@/lib/photo-limits';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-const MAX_BYTES = 8 * 1024 * 1024; // 8 Mo, aligné sur le bucket
 
 export async function OPTIONS(request: Request) {
   return new NextResponse(null, { status: 204, headers: corsHeaders(request) });
@@ -38,6 +39,13 @@ export async function POST(request: Request) {
   }
 
   let form: FormData;
+  const contentLength = Number(request.headers.get('content-length'));
+  if (contentLength > PHOTO_INPUT_MAX_BYTES + 1024 * 1024) {
+    return NextResponse.json(
+      { error: 'Photo trop lourde (50 Mo maximum).' },
+      { status: 413, headers: cors },
+    );
+  }
   try {
     form = await request.formData();
   } catch {
@@ -53,9 +61,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Le fichier est vide.' }, { status: 400, headers: cors });
   }
 
-  if (file.size > MAX_BYTES) {
+  if (file.size > PHOTO_INPUT_MAX_BYTES) {
     return NextResponse.json(
-      { error: 'Photo trop lourde (8 Mo maximum).' },
+      { error: 'Photo trop lourde (50 Mo maximum).' },
       { status: 413, headers: cors },
     );
   }
@@ -68,16 +76,31 @@ export async function POST(request: Request) {
   const format = formatDe(bytes);
   if (!format) {
     return NextResponse.json(
-      { error: 'Format accepté : JPG, PNG, WEBP ou HEIC (photo d’iPhone).' },
+      { error: `Formats acceptés : ${PHOTO_FORMATS}.` },
       { status: 415, headers: cors },
     );
   }
 
-  const path = `pending/${randomUUID()}.${format.extension}`;
+  let prepared: Awaited<ReturnType<typeof preparePhoto>>;
+  try {
+    prepared = await preparePhoto(bytes);
+  } catch {
+    return NextResponse.json(
+      { error: 'Cette photo ne peut pas être lue. Essaie une autre photo ou exporte-la en JPG.' },
+      { status: 415, headers: cors },
+    );
+  }
+  const path = `pending/${randomUUID()}.${prepared.extension}`;
+  let previewUrl: string | undefined;
+  if (prepared.mimeType === 'image/jpeg' && !['image/jpeg', 'image/png', 'image/webp'].includes(format.mimeType)) {
+    const thumbnail = await sharp(prepared.bytes).resize(320, 320, { fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: 75 }).toBuffer();
+    previewUrl = `data:image/jpeg;base64,${thumbnail.toString('base64')}`;
+  }
 
   const { error } = await supabaseAdmin()
     .storage.from(env.storageBucket())
-    .upload(path, bytes, { contentType: format.mimeType, upsert: false });
+    .upload(path, prepared.bytes, { contentType: prepared.mimeType, upsert: false });
 
   if (error) {
     console.error('[upload] échec du dépôt', error.message);
@@ -88,7 +111,7 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json(
-    { path, mimeType: format.mimeType, sizeBytes: file.size },
+    { path, mimeType: prepared.mimeType, sizeBytes: prepared.bytes.length, previewUrl },
     { status: 201, headers: cors },
   );
 }

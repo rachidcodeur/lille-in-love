@@ -2,6 +2,8 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { decoder, estHeic, versJpeg } from '@/lib/heic';
+import { formatDe } from '@/lib/format-image';
+import { PHOTO_INPUT_MAX_BYTES, PHOTO_FORMATS } from '@/lib/photo-limits';
 
 export type UploadedPhoto = {
   /** Identifiant local, le temps de l'affichage. */
@@ -28,11 +30,6 @@ type Props = {
 // Android ne déclarent aucun type pour un HEIC — il serait alors refusé avant
 // même d'être lu. Le format réel est vérifié à la lecture, puis sur le serveur.
 const ACCEPT = 'image/*';
-const MAX_BYTES = 8 * 1024 * 1024;
-// La limite des 8 Mo s'applique à ce qui part, pas à ce qui est choisi : une
-// photo d'iPhone de 12 Mo devient un JPEG de 400 Ko. On écarte seulement ce
-// qui serait déraisonnable à charger en mémoire pour être converti.
-const MAX_BRUT = 30 * 1024 * 1024;
 
 /**
  * Met une photo en état d'être envoyée.
@@ -50,17 +47,20 @@ async function preparer(fichier: File): Promise<File> {
     const heic = await estHeic(fichier, fichier.name);
 
     // Une petite photo déjà lisible partout n'a aucune raison d'être retouchée.
-    if (!heic && fichier.size < 900 * 1024) return fichier;
+    const format = formatDe(new Uint8Array(await fichier.slice(0, 64).arrayBuffer()));
+    const standard = ['image/jpeg', 'image/png', 'image/webp'].includes(format?.mimeType ?? '');
+    if (standard && fichier.size < 900 * 1024) return fichier;
 
     const bitmap = await decoder(fichier, heic);
     if (!bitmap) return fichier;
 
-    const jpeg = await versJpeg(bitmap, fichier.name);
-    bitmap.close();
+    let jpeg: File | null;
+    try { jpeg = await versJpeg(bitmap, fichier.name); }
+    finally { bitmap.close(); }
 
     if (!jpeg) return fichier;
     // Ne pas alourdir : une photo déjà légère et lisible reste telle quelle.
-    return !heic && jpeg.size >= fichier.size ? fichier : jpeg;
+    return standard && jpeg.size >= fichier.size ? fichier : jpeg;
   } catch {
     return fichier;
   }
@@ -69,6 +69,8 @@ async function preparer(fichier: File): Promise<File> {
 export function PhotoUpload({ apiBase, photos, max, onChange, error }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const originals = useRef(new Map<string, File>());
+  const pending = useRef(Promise.resolve());
 
   // Les envois se terminent dans le désordre et peuvent aboutir avant le
   // re-rendu de React. On tient donc la liste à jour dans une ref, mise à
@@ -93,7 +95,9 @@ export function PhotoUpload({ apiBase, photos, max, onChange, error }: Props) {
       };
 
       try {
+        if (!latest.current.some((p) => p.key === key)) return;
         const prepared = await preparer(file);
+        if (!latest.current.some((p) => p.key === key)) return;
 
         // La vignette montrait le fichier d'origine : un HEIC n'y apparaît
         // pas hors de Safari. Une fois converti, on la remplace — la personne
@@ -104,33 +108,47 @@ export function PhotoUpload({ apiBase, photos, max, onChange, error }: Props) {
           if (ancienne) URL.revokeObjectURL(ancienne);
         }
 
-        if (prepared.size > MAX_BYTES) {
-          patch({ status: 'echec', error: 'Photo trop lourde (8 Mo max).' });
+        if (prepared.size > PHOTO_INPUT_MAX_BYTES) {
+          patch({ status: 'echec', error: 'Photo trop lourde (50 Mo max).' });
           return;
         }
 
         const body = new FormData();
         body.append('file', prepared);
 
-        const response = await fetch(`${apiBase}/api/upload`, { method: 'POST', body });
-        const payload = (await response.json()) as {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 120_000);
+        let response: Response;
+        try {
+          response = await fetch(`${apiBase}/api/upload`, { method: 'POST', body, signal: controller.signal });
+        } finally {
+          window.clearTimeout(timeout);
+        }
+        const payload = (await response.json().catch(() => ({}))) as {
           path?: string;
           mimeType?: string;
           sizeBytes?: number;
+          previewUrl?: string;
           error?: string;
         };
 
         if (!response.ok || !payload.path) {
-          patch({ status: 'echec', error: payload.error ?? 'Envoi impossible.' });
+          patch({ status: 'echec', error: payload.error ?? (response.status === 413
+            ? 'Le serveur refuse le poids de cette photo. Essaie une version plus légère.'
+            : 'Envoi impossible pour le moment. Réessaie.') });
           return;
         }
 
+        const previousPreview = latest.current.find((p) => p.key === key)?.previewUrl;
         patch({
           status: 'pret',
           path: payload.path,
           mimeType: payload.mimeType,
           sizeBytes: payload.sizeBytes,
+          ...(payload.previewUrl ? { previewUrl: payload.previewUrl } : {}),
         });
+        if (payload.previewUrl && previousPreview) URL.revokeObjectURL(previousPreview);
+        originals.current.delete(key);
       } catch {
         patch({ status: 'echec', error: 'Connexion interrompue. Réessaie.' });
       }
@@ -150,27 +168,32 @@ export function PhotoUpload({ apiBase, photos, max, onChange, error }: Props) {
 
       for (const file of Array.from(fileList).slice(0, room)) {
         const key = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-        if (file.size > MAX_BRUT) {
+        if (file.size > PHOTO_INPUT_MAX_BYTES) {
           incoming.push({
             key,
             previewUrl: '',
             status: 'echec',
-            error: 'Fichier trop lourd (30 Mo max).',
+            error: 'Fichier trop lourd (50 Mo max).',
           });
           continue;
         }
         incoming.push({ key, previewUrl: URL.createObjectURL(file), status: 'envoi' });
+        originals.current.set(key, file);
         queue.push({ file, key });
       }
 
       // La liste d'abord, les envois ensuite.
       commit([...latest.current, ...incoming]);
-      for (const item of queue) void upload(item.file, item.key);
+      // Une conversion à la fois : plusieurs HEIC simultanés peuvent saturer un téléphone.
+      for (const item of queue) {
+        pending.current = pending.current.then(() => upload(item.file, item.key));
+      }
     },
     [max, commit, upload],
   );
 
   const remove = (key: string) => {
+    originals.current.delete(key);
     const target = latest.current.find((p) => p.key === key);
     if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl);
     commit(latest.current.filter((p) => p.key !== key));
@@ -208,7 +231,7 @@ export function PhotoUpload({ apiBase, photos, max, onChange, error }: Props) {
             {photos.length === 0 ? 'Choisis tes photos' : 'Ajouter une autre photo'}
           </p>
           <p className="lil-dropzone-sub">
-            JPG, PNG ou HEIC — {max - photos.length} restante
+            {PHOTO_FORMATS} — 50 Mo maximum par photo. {max - photos.length} restante
             {max - photos.length > 1 ? 's' : ''}
           </p>
         </div>
@@ -234,7 +257,15 @@ export function PhotoUpload({ apiBase, photos, max, onChange, error }: Props) {
               {photo.previewUrl && <img src={photo.previewUrl} alt="" />}
               {photo.status !== 'pret' && (
                 <div className="lil-thumb-progress">
-                  {photo.status === 'envoi' ? 'Envoi…' : (photo.error ?? 'Échec')}
+                  {photo.status === 'envoi' ? 'Préparation et envoi…' : (photo.error ?? 'Échec')}
+                  {photo.status === 'echec' && originals.current.has(photo.key) && (
+                    <button type="button" className="lil-thumb-retry" onClick={() => {
+                      const file = originals.current.get(photo.key);
+                      if (!file) return;
+                      commit(latest.current.map((p) => p.key === photo.key ? { ...p, status: 'envoi', error: undefined } : p));
+                      pending.current = pending.current.then(() => upload(file, photo.key));
+                    }}>Réessayer</button>
+                  )}
                 </div>
               )}
               <button

@@ -39,6 +39,14 @@ export function formatDe(octets: Uint8Array): FormatImage | null {
     return { extension: 'webp', mimeType: 'image/webp' };
   }
 
+  if (['GIF87a', 'GIF89a'].includes(lire(octets, 0, 6))) {
+    return { extension: 'gif', mimeType: 'image/gif' };
+  }
+  if ((octets[0] === 0x49 && octets[1] === 0x49 && octets[2] === 42 && octets[3] === 0) ||
+      (octets[0] === 0x4d && octets[1] === 0x4d && octets[2] === 0 && octets[3] === 42)) {
+    return { extension: 'tiff', mimeType: 'image/tiff' };
+  }
+
   // HEIF / AVIF : la taille, puis « ftyp », puis la marque.
   if (lire(octets, 4, 4) === 'ftyp') {
     const marque = lire(octets, 8, 4);
