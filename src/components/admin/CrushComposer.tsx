@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { nomManche } from '@/lib/crush-regles';
-import { sansAccent } from '@/lib/groupes';
+import { GROUPE_CHOIX, sansAccent } from '@/lib/groupes';
 import { Icone } from './Icones';
 
 export type Candidat = {
@@ -27,8 +27,6 @@ type Props = {
   /** Les manches existent déjà : on ne redemande pas les heures. */
   manchesPosees: boolean;
 };
-
-const GROUPES = ['A', 'B', 'C', 'G'] as const;
 
 /**
  * Composer la soirée.
@@ -200,7 +198,7 @@ export function CrushComposer({ soireeId, date, candidats, manchesPosees }: Prop
               avec un seul. Aucune case cochée = tout le monde. */}
           <fieldset className="adm-tri-cases" style={{ marginBottom: 16 }}>
             <legend>Groupes</legend>
-            {[...GROUPES, 'aucun'].map((choix) => (
+            {GROUPE_CHOIX.map((choix) => (
               <label key={choix} data-groupe={choix} data-on={groupes.has(choix)}>
                 <input
                   type="checkbox"

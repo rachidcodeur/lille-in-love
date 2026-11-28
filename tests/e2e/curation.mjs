@@ -756,6 +756,29 @@ s.members.find((m) => m.id === idAmande)?.status === 'valide'
   : bad('le statut a changé avec le groupe');
 s.sent.length === 0 ? ok('aucun email déclenché par un changement de groupe') : bad('email envoyé à tort', String(s.sent.length));
 
+// --- Le groupe R, du bouton jusqu'à la base ------------------------
+// Aller-retour : on l'ajoute, on vérifie qu'il est écrit, on le retire.
+// La fiche repart donc dans l'état où la suite l'attend — le seul « C ».
+const boutonR = page.locator('.adm-groupes[data-compact="false"] [title="Groupe R"]');
+(await boutonR.count()) === 1
+  ? ok('la fiche propose une touche pour le groupe R')
+  : bad('la touche du groupe R manque sur la fiche');
+
+await boutonR.click();
+await jusqua(async () =>
+  (await state()).members.find((m) => m.id === idAmande)?.soiree_groups?.includes('R') === true,
+);
+s = await state();
+s.members.find((m) => m.id === idAmande)?.soiree_groups?.slice().sort().join('') === 'CR'
+  ? ok('un clic sur « R » l’ajoute sans effacer le groupe C')
+  : bad('le groupe R n’a pas été enregistré', JSON.stringify(s.members.find((m) => m.id === idAmande)?.soiree_groups));
+
+await boutonR.click();
+await jusqua(async () =>
+  (await state()).members.find((m) => m.id === idAmande)?.soiree_groups?.join('') === 'C',
+);
+ok('un second clic le retire, et seul le groupe C reste');
+
 // --- Le panneau de filtres, par le chemin d'un curateur -----------
 // Les réglages ne s'affichent plus en permanence : ils vivent derrière
 // l'icône, à droite. On refait donc le geste complet, du clic au résultat.
@@ -1054,7 +1077,10 @@ await page.waitForTimeout(400);
   ? ok('le panneau propose les cinq soirées, et les indécis')
   : bad('cases de soirée absentes du panneau');
 
-// Et le groupe S, demandé en plus des autres.
+// Et les groupes R et S, demandés en plus des autres.
+(await page.locator('.adm-tri-cases label[data-groupe="R"]').count()) === 1
+  ? ok('le groupe R est proposé avec les autres')
+  : bad('le groupe R manque dans le panneau de tri');
 (await page.locator('.adm-tri-cases label[data-groupe="S"]').count()) === 1
   ? ok('et le groupe S est proposé avec les autres')
   : bad('le groupe S manque dans les filtres');

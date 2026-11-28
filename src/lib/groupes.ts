@@ -38,7 +38,7 @@ function trancheLisible(valeur: string): string {
   return `${debut}-${fin} ans`;
 }
 
-export const GROUPES = ['A', 'B', 'C', 'D', 'G', 'S'] as const;
+export const GROUPES = ['A', 'B', 'C', 'D', 'G', 'R', 'S'] as const;
 export type Groupe = (typeof GROUPES)[number];
 
 /** Les cases qu'on peut cocher. Aucune cochée vaut « tous les groupes ». */
