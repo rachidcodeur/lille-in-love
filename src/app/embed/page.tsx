@@ -1,4 +1,5 @@
 import InscriptionForm from '@/components/form/InscriptionForm';
+import { legalUrl } from '@/lib/embed';
 import { Pixel } from '@/components/form/Pixel';
 
 /**
@@ -18,11 +19,16 @@ export const metadata = { title: 'Inscription — Lille in Love' };
  * Le formulaire tel qu'il est affiché dans l'iframe posée sur
  * in-love.fr/inscription/. Voir public/embed.js pour le côté WordPress.
  */
-export default function EmbedPage() {
+export default async function EmbedPage({ searchParams }: {
+  searchParams: Promise<{ theme?: string; reglement?: string; confidentialite?: string }>;
+}) {
+  const { theme, reglement, confidentialite } = await searchParams;
   return (
-    <>
+    <div className={theme === 'noel' ? 'lil-theme-noel' : undefined}>
       <Pixel />
-      <InscriptionForm />
-    </>
+      <InscriptionForm
+        reglementUrl={legalUrl(reglement)}
+        confidentialiteUrl={legalUrl(confidentialite)} />
+    </div>
   );
 }

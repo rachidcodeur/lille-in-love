@@ -345,7 +345,7 @@ export const BLOCS: BlocMatching[] = [
       {
         nom: 'restaurants',
         libelle: 'Tes restaurants préférés',
-        aide: 'Plusieurs réponses possibles — pour savoir où vous emmener.',
+        aide: 'Plusieurs réponses possibles — pour savoir où t’emmener.',
         type: 'cases',
         // Des enseignes plutôt que des catégories : « rapide et sans
         // façon » ne dit pas la même chose à tout le monde, « McDonald's »

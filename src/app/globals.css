@@ -448,8 +448,9 @@ body {
 
 /* Case à cocher du consentement */
 .lil-consent {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 19px minmax(0, 1fr);
+  align-items: start;
   gap: 12px;
   background: var(--sand);
   border: 1.5px solid var(--border);
@@ -472,13 +473,21 @@ body {
   cursor: pointer;
 }
 
-.lil-consent span {
+.lil-consent > span {
+  display: block;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-size: 14.5px;
   line-height: 1.55;
   color: var(--ink-2);
 }
 
 .lil-consent a {
+  display: inline;
+  position: static;
+  font: inherit;
+  white-space: normal;
   color: var(--ink);
   text-underline-offset: 2px;
 }
@@ -575,6 +584,20 @@ body {
   font-size: 12px;
   font-weight: 600;
   color: var(--ink-soft);
+  padding: 30px 6px 8px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+}
+
+.lil-thumb-retry {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1471,4 +1494,63 @@ body {
 
 .lil-compagnon > .lil-field-help {
   margin-top: 14px;
+}
+
+/* Intégration à la page Noël : un seul fond, sans cartes imbriquées. */
+.lil-theme-noel {
+  --error: #26070A;
+  --error-bg: #f8ece0;
+  --cream: #fdf6ee;
+  --sand: #f8ece0;
+  --sand-deep: #efdfcf;
+  --gold-soft: #efd9a4;
+  --gold-deep: #a8863f;
+  --ink: #26070A;
+  --ink-2: #3d2525;
+  --ink-soft: #765a55;
+  --ink-muted: #80665f;
+  --border: #e6d4c2;
+}
+
+.lil-theme-noel .lil-shell {
+  max-width: 700px;
+  padding: 16px 4px 32px;
+}
+
+.lil-theme-noel .lil-card {
+  padding: 28px 0 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.lil-theme-noel .lil-soiree {
+  padding: 8px 0 24px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.lil-theme-noel .lil-accord {
+  padding: 0 0 24px;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.lil-theme-noel .lil-accord[data-manque] {
+  border-bottom-color: var(--error);
+}
+
+.lil-theme-noel .lil-btn-primary {
+  background: #26070A;
+  color: #fff;
+}
+
+.lil-theme-noel .lil-btn-primary:hover:not(:disabled) {
+  background: #26070A;
 }

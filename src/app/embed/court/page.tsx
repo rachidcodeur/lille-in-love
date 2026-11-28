@@ -1,4 +1,5 @@
 import InscriptionForm from '@/components/form/InscriptionForm';
+import { legalUrl } from '@/lib/embed';
 import { Pixel } from '@/components/form/Pixel';
 
 /**
@@ -20,11 +21,16 @@ export const metadata = { title: 'Inscription — Lille in Love' };
  * C'est cette page qu'on embarque dans WordPress le temps des premiers tests.
  * Le parcours complet reste disponible sur /embed, intact.
  */
-export default function EmbedCourtPage() {
+export default async function EmbedCourtPage({ searchParams }: {
+  searchParams: Promise<{ theme?: string; reglement?: string; confidentialite?: string }>;
+}) {
+  const { theme, reglement, confidentialite } = await searchParams;
   return (
-    <>
+    <div className={theme === 'noel' ? 'lil-theme-noel' : undefined}>
       <Pixel />
-      <InscriptionForm version="court" />
-    </>
+      <InscriptionForm version="court"
+        reglementUrl={legalUrl(reglement)}
+        confidentialiteUrl={legalUrl(confidentialite)} />
+    </div>
   );
 }

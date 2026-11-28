@@ -30,15 +30,6 @@ function avecChiffres(texte: string) {
 export function Entete() {
   return (
     <header className="lil-entete">
-      <p className="lil-entete-ligne">
-        <span>Lille in Love · Inscription</span>
-        <span>Un court instant</span>
-      </p>
-
-      <h1 className="lil-titre">
-        Je veux <em>participer</em>.
-      </h1>
-
       <section className="lil-soiree" aria-label="La soirée">
         <p className="lil-soiree-chapeau">{SOIREE.chapeau}</p>
         <p className="lil-soiree-titre">{avecChiffres(SOIREE.titre)}</p>

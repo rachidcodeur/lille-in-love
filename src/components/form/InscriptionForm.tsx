@@ -131,11 +131,13 @@ function ageFrom(iso: string): number | null {
 type Props = {
   /** Origine de l'API. Vide quand le formulaire est servi par la même app. */
   apiBase?: string;
+  reglementUrl?: string;
+  confidentialiteUrl?: string;
   /** « court » pour le parcours réduit, « complet » pour les 16 étapes. */
   version?: FormVersion;
 };
 
-export default function InscriptionForm({ apiBase = '', version = 'complet' }: Props) {
+export default function InscriptionForm({ apiBase = '', version = 'complet', reglementUrl = BRAND.reglementUrl, confidentialiteUrl = BRAND.confidentialiteUrl }: Props) {
   const STEPS = useMemo(() => stepsFor(version), [version]);
   const DRAFT_KEY = draftKey(version);
   const [index, setIndex] = useState(0);
@@ -480,11 +482,11 @@ export default function InscriptionForm({ apiBase = '', version = 'complet' }: P
           />
           <span>
             J’accepte le{' '}
-            <a href={BRAND.reglementUrl} target="_blank" rel="noreferrer">
+            <a href={reglementUrl} target="_blank" rel="noreferrer">
               règlement
             </a>{' '}
             et la{' '}
-            <a href={BRAND.confidentialiteUrl} target="_blank" rel="noreferrer">
+            <a href={confidentialiteUrl} target="_blank" rel="noreferrer">
               politique de confidentialité
             </a>
             .

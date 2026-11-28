@@ -45,7 +45,15 @@
     var path = version === 'court' ? '/embed/court' : '/embed';
 
     var iframe = document.createElement('iframe');
-    iframe.src = ORIGIN + path;
+    var source = new URL(ORIGIN + path);
+    if (container.getAttribute('data-lil-theme') === 'noel') source.searchParams.set('theme', 'noel');
+    ['reglement', 'confidentialite'].forEach(function (name) {
+      var value = container.getAttribute('data-lil-' + name);
+      if (!value) return;
+      var url = new URL(value, document.baseURI);
+      if (url.protocol === 'https:' || url.protocol === 'http:') source.searchParams.set(name, url.href);
+    });
+    iframe.src = source.href;
     iframe.title = 'Formulaire d’inscription Lille in Love';
     iframe.loading = 'lazy';
     iframe.setAttribute('scrolling', 'no');

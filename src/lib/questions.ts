@@ -296,7 +296,6 @@ const ETAPES: Step[] = [
     // exactement nos soirées, et là-dessus tout le monde se répond
     // honnêtement.
     title: 'Dans une pièce où tu ne connais personne, tu es plutôt…',
-    help: 'Ça nous sert à te placer à table, jamais à te juger.',
     fields: [
       {
         name: 'aisance',
@@ -483,7 +482,7 @@ const ETAPES: Step[] = [
         required: true,
         placeholder: 'ton@email.fr',
         autoComplete: 'email',
-        help: 'C’est là qu’on t’écrira. Vérifie bien l’orthographe.',
+        help: 'Vérifie bien ton adresse e-mail. Tu y recevras un message pour valider ton compte après ton inscription, puis les informations pour la suite. Pense à vérifier tes spams si tu ne reçois rien.',
       },
       {
         // Trois cases plutôt qu'un sélecteur de date : sur un téléphone,
@@ -557,7 +556,7 @@ const ETAPES_COURT: Step[] = [
         required: true,
         placeholder: 'ton@email.fr',
         autoComplete: 'email',
-        help: 'C’est là qu’on t’écrira. Vérifie bien l’orthographe.',
+        help: 'Vérifie bien ton adresse e-mail. Tu y recevras un message pour valider ton compte après ton inscription, puis les informations pour la suite. Pense à vérifier tes spams si tu ne reçois rien.',
       },
     ],
   },
