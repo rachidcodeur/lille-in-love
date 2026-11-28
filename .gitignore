@@ -14,3 +14,23 @@ build/
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# --- Ce qui ne doit jamais partir dans le dépôt ----------------------
+# Les exports de participants : des noms, des e-mails, des personnes
+# réelles. Ils se téléchargent depuis le back-office quand on en a
+# besoin ; ils n'ont rien à faire dans l'historique public d'un dépôt.
+participants-*.csv
+*-participants.csv
+
+# Les dossiers et archives de livraison : une copie partielle du code,
+# datée, qu'on envoie à l'hébergeur à la main. Partielle est le mot
+# important — il y manque des fichiers voisins, donc Next.js échoue à
+# la compiler. Elle reste en local, hors du dépôt et hors du build.
+modifications-*/
+docs/noel.zip
+modifications-*.zip
+
+# Les maquettes : des pages d'essai posées à la racine pour regarder une
+# idée avant de la coder. Elles ne sont pas le site et ne sont pas le
+# code — elles vivent en local, le temps de trancher.
+*-redesign.html
