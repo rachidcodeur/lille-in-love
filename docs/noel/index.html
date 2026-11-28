@@ -1,0 +1,3122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Soirée de Noël — Lille in Love</title>
+<meta name="description" content="Pour les fêtes, Lille in Love ouvre les portes d'un lieu privatisé, tout en rouge et or. Soirée célibataires à Lille." />
+<meta name="theme-color" content="#26070A" />
+
+<!-- Le favicon du site : le cœur deux tons, repris tel quel de in-love.fr.
+     Les quatre tailles sont celles que WordPress y déclare — 32 pour
+     l'onglet, 192 pour Android, 180 pour l'écran d'accueil iOS, 270 pour
+     la tuile Windows. Chemins relatifs : ils suivent le dossier. -->
+<link rel="icon" href="images/favicon-32x32.png" sizes="32x32" />
+<link rel="icon" href="images/favicon-192x192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="images/favicon-180x180.png" />
+<meta name="msapplication-TileImage" content="images/favicon-270x270.png" />
+
+<!-- =====================================================================
+     LILLE IN LOVE — page d'accueil spéciale Noël
+     Page autonome : aucune dépendance, aucun build. Elle s'ouvre d'un
+     double-clic et se colle telle quelle dans un bloc HTML WordPress
+     (voir LISEZ-MOI.md à côté).
+
+     LES IMAGES : elles sont déclarées une seule fois, dans :root, sous
+     --img-*. Tant qu'un fichier manque, le dégradé posé en dessous prend
+     le relais — la page reste présentable. Déposer le fichier au bon nom
+     dans images/ suffit à l'afficher, il n'y a rien d'autre à toucher.
+     ===================================================================== -->
+
+<link rel="preload" as="image" href="images/soiree-boules.jpg" fetchpriority="high" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Great+Vibes&display=swap" rel="stylesheet" />
+
+<style>
+/* ==================================================================
+   1. Jetons
+   ================================================================== */
+:root {
+  /* --- Les images. Le seul endroit à modifier. --- */
+  --img-hero:     url('images/soiree-boules.jpg');
+  --img-concept:  url('images/concept-sapin.jpg');
+  --img-histoire: url('images/soiree-partagee.webp');
+  --img-soiree:   url('images/hero-noel.jpg');
+
+  /* --- Rouges --- */
+  --nuit:        #26070A;  /* le fond le plus sombre, celui du héros   */
+  --bordeaux:    #26070A;  /* les grandes sections sombres             */
+  --bordeaux-2:  #26070A;  /* les cartes posées dessus                 */
+  --bordeaux-3:  #26070A;  /* le survol de ces cartes                  */
+  /* Une seule teinte bordeaux pour tous les éléments rouges. */
+  --rouge:       #26070A;  /* boutons, pastilles, icônes « + »         */
+  --rouge-clair: #26070A;  /* leur survol                             */
+  --rouge-profond:#26070A;  /* les titres de section, un cran en dessous */
+
+  /* Surfaces légèrement éclaircies, dans la même famille bordeaux. */
+  --bordeaux-surface: #2E0B0E;
+  --bordeaux-pastille: #4A151B;
+  --bordeaux-pastille-survol: #561B22;
+
+  /* --- Crème --- */
+  --creme:       #fdf6ee;
+  --creme-2:     #f8ece0;
+
+  /* --- Or --- */
+  --or:          #d9b977;
+  --or-clair:    #efd9a4;
+  --or-sombre:   #a8863f;
+
+  --blanc:       #ffffff;
+  /* Les textes posés sur le bordeaux : du blanc franc pour les titres,
+     un blanc tiédi et transparent pour le reste — le blanc pur en petit
+     corps sur fond rouge vibre et fatigue. */
+  --sur-sombre:        rgba(255, 248, 243, 0.92);
+  --sur-sombre-faible: rgba(255, 248, 243, 0.76);
+
+  /* --- Les familles : celles de la maquette -----------------------------
+     Deux familles et une script, comme la maquette. Le site d'in-love.fr
+     en fait tourner cinq (DM Serif Text, Diphylleia, Bricolage, Epilogue,
+     Poppins) — on lui emprunte ses tailles, pas ses fontes. --- */
+  --f-serif:   'Cormorant Garamond', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --f-sans:    'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* GREAT VIBES REMPLACE PINYON SCRIPT. Le « S » capital de Pinyon
+     descend sous la ligne de base et se lit comme un « f » : « Soirée »
+     y devenait « foirée ». Ce n'est pas une affaire de goût, c'est une
+     ambiguïté de lecture sur le premier mot de la page. Great Vibes a un
+     S rond et fermé, et garde la même écriture à la main. */
+  --f-script:  'Great Vibes', 'Snell Roundhand', cursive;
+
+  /* --- L'échelle typographique, relevée au pixel sur in-love.fr --------
+     Mesurée aux trois largeurs du site (1440 / 768 / 390) sur les éléments
+     rendus, pas lue dans une feuille de style : Elementor pose beaucoup
+     de tailles en ligne, widget par widget, et la feuille ment.
+     Les paliers sont ceux d'Elementor : les paragraphes de fond
+     descendent dès 1024 px, tout le reste bascule à 767 px.
+
+     Les TAILLES viennent du site. Les APPROCHES, non : le site serre ses
+     grands titres jusqu'à -5px, une valeur taillée pour DM Serif Text, qui
+     est large et au dessin lâche. Reportée sur Cormorant Garamond, qui est
+     étroite et déjà serrée, elle fait littéralement se toucher les lettres
+     — vérifié à l'écran. Une approche n'est jamais transposable d'une
+     fonte à l'autre : elle appartient au dessin, pas à la taille. Seules
+     les approches des éléments restés en Bricolage, la fonte que le site
+     emploie lui aussi, sont reprises telles quelles (question de FAQ). --- */
+  /* --- Le cran au-dessus du site -------------------------------------
+     Cormorant Garamond a une hauteur d'x basse : à taille égale, elle
+     paraît plus petite que la DM Serif Text du site. Les titres sont donc
+     agrandis d'un facteur unique, et les tailles du site restent lisibles
+     à côté — mettre ce facteur à 1 les y ramène exactement.
+     Un seul chiffre à bouger pour les régler tous. --- */
+  --echelle-titres: 1.22;
+
+  --t-hero:       calc(55px * var(--echelle-titres));  --lh-hero: 1.05;      --ls-hero: -.012em;
+  --t-faq-titre:  calc(44px * var(--echelle-titres));  --lh-faq-titre: 1.1;  --ls-faq-titre: -.01em;
+  /* Les interlignes passent en sans unité : fixés en px, ils ne suivraient
+     pas l'agrandissement et les lignes finiraient par se chevaucher. */
+  --t-soiree:     calc(36px * var(--echelle-titres));  --lh-soiree: 1.2;
+  --t-histoire:   calc(30px * var(--echelle-titres));  --lh-histoire: 1.27;  --ls-histoire: normal;
+  --t-section:    calc(29px * var(--echelle-titres));  --lh-section: 1.15;   --ls-section: normal;
+  /* Le logo garde la taille du site : la barre de navigation n'a pas de
+     place à donner. */
+  --t-logo:       27px;  --ls-logo: .01em;
+  --t-logo-pied:  24px;  --lh-logo-pied: 30px;  --ls-logo-pied: .01em;
+  /* Les titres de cartes montent moins : à quatre de front, ils doivent
+     tenir sans couper les mots. */
+  --t-carte:      24px;  --ls-carte: normal;
+  --t-pastille:   21px;
+  --t-pied-titre: 20px;  --lh-pied-titre: 30px;
+  --t-etape:    19.2px;  --lh-etape: 26.88px;
+  --t-question:   18px;  --ls-question: -0.7px;
+  --t-accroche:   17px;  --lh-accroche: 25.5px;
+  --t-menu:       16px;  --lh-menu: 24px;
+  --t-surtitre:   16px;
+  --t-numero:     16px;  --lh-numero: 24px;
+  --t-insta:      16px;
+  --t-btn:        15px;
+  --t-btn-nav:    15px;
+  --t-petit:      15px;  --lh-petit: 22.5px;
+  --t-pied-lien:  15px;  --lh-pied-lien: 24px;
+  --t-etiquette:  12px;
+  --t-copy:       14px;  --lh-copy: 26px;
+
+  /* Le site n'a qu'un libellé en capitales espacées, « ❆ Le déroulé » :
+     2,128px sur 15,2px, soit 0,14em. Les intertitres dorés de cette page
+     reprennent cette approche-là plutôt que plusieurs valeurs inventées —
+     une page n'a besoin que d'une façon d'espacer ses capitales. Et une
+     valeur en em, elle, se transpose d'une fonte à l'autre. */
+  --ls-capitales: .14em;
+
+  --page: 1180px;        /* la largeur utile, reprise de la maquette */
+  --r:    14px;
+  --r-lg: 22px;
+
+  --ombre:       0 10px 30px -12px rgba(38,7,10, 0.45);
+  --ombre-forte: 0 24px 60px -20px rgba(38,7,10, 0.6);
+}
+
+/* Palier tablette : sur le site, seuls les paragraphes du déroulé bougent
+   ici — les titres tiennent leur taille jusqu'à 767 px. */
+@media (max-width: 1024px) {
+  :root { --t-etape: 16.8px; --lh-etape: 23.52px; }
+}
+
+/* Palier mobile. */
+@media (max-width: 767px) {
+  :root {
+    --t-hero:       calc(30px * var(--echelle-titres));
+    --t-faq-titre:  calc(30px * var(--echelle-titres));
+    /* Le site descend l'interligne à 15.3px pour 17px de corps, soit 0.9 :
+       sur son titre d'une seule ligne ça passe, sur deux lignes les
+       jambages se chevaucheraient. On garde sa taille, pas son interligne. */
+    --t-soiree:     calc(17px * var(--echelle-titres));  --lh-soiree: 1.15;
+    --t-histoire:   calc(22px * var(--echelle-titres));  --lh-histoire: 1.3;
+    --t-section:    calc(20px * var(--echelle-titres));
+    --t-carte:      19px;
+    --t-pastille:   15px;
+    --t-pied-titre: 17px;
+    --t-accroche:   14px;  --lh-accroche: 21px;
+    --t-surtitre:   12px;
+    --t-numero:   14.4px;  --lh-numero: 21.6px;
+    --t-insta:      14px;
+    --t-btn-nav:    13px;
+    --t-pied-lien:  13px;  --lh-pied-lien: 20px;
+    --t-copy:       12px;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+
+  /* LE REBOND DE FIN DE PAGE. Arrivé en bas, un geste de plus décolle la
+     page et découvre le fond du navigateur ; elle se remet en place en
+     la relâchant. Ce n'est pas un défaut de la page, c'est le rebond
+     élastique du système — mais il décroche la congère, qui est peinte
+     sur un calque FIXE : le document bouge, elle non.
+
+     « overscroll-behavior-y: none » le coupe. Effet de bord à connaître :
+     il désactive aussi le « tirer pour rafraîchir » d'Android. Sur une
+     page qui ne se recharge jamais, c'est sans conséquence. */
+  overscroll-behavior-y: none;
+
+  /* Et la ceinture, pour les navigateurs qui l'ignorent encore : en
+     donnant son fond à « html », le vide éventuel prend la couleur du
+     pied de page au lieu de celle du corps. Les deux extrémités de la
+     page étant sombres, on ne voit plus rien dépasser. */
+  background: var(--bordeaux);
+}
+
+body {
+  margin: 0;
+  font-family: var(--f-sans);
+  background: var(--creme);
+  color: var(--nuit);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+img { max-width: 100%; display: block; }
+
+a { color: inherit; }
+
+/* Un anneau de focus visible partout, y compris sur le bordeaux. */
+:focus-visible {
+  outline: 2px solid var(--or-clair);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.page {
+  width: 100%;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Le lien d'évitement : premier au clavier, invisible à la souris. */
+.evitement {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--blanc);
+  color: var(--nuit);
+  padding: 12px 20px;
+  border-radius: 0 0 10px 0;
+  z-index: 200;
+  font-size: 14px;
+}
+.evitement:focus { left: 0; }
+
+/* ==================================================================
+   2. La neige
+   Un seul canvas, fixe, par-dessus tout mais transparent au clic.
+
+   Il portait « mix-blend-mode: screen » : la neige s'éclaircissait
+   d'elle-même sur le bordeaux et s'effaçait sur la crème. Joli, mais
+   un calque fixe en mode de fusion interdit au navigateur de faire
+   défiler la page sur le compositeur : à chaque image, il doit
+   reprendre le fond, le fusionner, repeindre. C'était la lenteur.
+   Le tri se fait maintenant dans le canvas, à la couleur — voir
+   « La neige » dans le script.
+   ================================================================== */
+#neige {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 60;
+}
+
+/* La toile de la congère. Elle est DANS la section, pas sur le calque
+   fixe : c'est tout le correctif. Peinte sur un calque fixe, la congère
+   se décroche de la section chaque fois que le document bouge sans que
+   le défilement change — le rebond élastique de fin de page, surtout,
+   qui déplace le contenu en laissant « scrollY » où il est. Aucune
+   mesure ne rattrape ça : le navigateur ne le raconte à personne.
+
+   Dans la section, la question ne se pose plus. La congère est posée au
+   bas de celle-ci et la suit partout, puisqu'elle en fait partie.
+
+   Les deux nombres sont écrits par le script, depuis PLAFOND : la
+   hauteur de la toile et son débord sous l'arête. */
+.congere-toile {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  width: 100%;
+  pointer-events: none;
+}
+
+
+/* ==================================================================
+   3. Boutons
+   ================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-family: var(--f-sans);
+  font-size: var(--t-btn);
+  font-weight: 500;
+  letter-spacing: normal;   /* comme les boutons du site */
+  line-height: 1;
+  padding: 16px 32px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: transform .25s cubic-bezier(.2,.8,.3,1), box-shadow .25s, background-color .25s, color .25s, border-color .25s;
+}
+
+/* Le reflet qui traverse le bouton au survol. */
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+  transform: skewX(-18deg);
+  transition: left .65s cubic-bezier(.2,.8,.3,1);
+}
+.btn:hover::after { left: 130%; }
+
+.btn:hover  { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+
+.btn-blanc {
+  background: var(--blanc);
+  color: var(--rouge-profond);
+  box-shadow: 0 6px 20px -8px rgba(0,0,0,.5);
+}
+.btn-blanc:hover { box-shadow: 0 12px 28px -10px rgba(0,0,0,.55); }
+
+.btn-rouge {
+  background: var(--rouge);
+  color: var(--blanc);
+  box-shadow: 0 8px 22px -10px rgba(38,7,10,.85);
+}
+.btn-rouge:hover { background: var(--rouge-clair); box-shadow: 0 14px 30px -12px rgba(38,7,10,.95); }
+
+.btn-fantome {
+  background: rgba(255,255,255,.06);
+  color: var(--blanc);
+  border-color: rgba(255,255,255,.35);
+}
+.btn-fantome:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.6); }
+
+.btn-sm { padding: 12px 24px; font-size: var(--t-btn-nav); }
+
+/* ==================================================================
+   4. En-tête
+   ================================================================== */
+.entete {
+  background: #26070A;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 18px 0;
+  transition: background-color .35s, padding .35s, box-shadow .35s;
+}
+/* Fond bordeaux opaque, avant et après défilement. */
+.entete[data-colle] {
+  background: #26070A;
+  padding: 11px 0;
+  box-shadow: 0 1px 0 rgba(217,185,119,.16);
+}
+/* Trois colonnes, pas trois blocs poussés aux extrémités : le logo tient
+   la gauche, le bouton la droite, et les deux colonnes extérieures font
+   la même largeur. C'est ce qui met les liens au MILIEU DE LA BARRE, et
+   non au milieu de la place qui reste une fois le logo posé. */
+.entete .page {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 20px;
+}
+.entete .logo { justify-self: start; }
+/* « display: contents » fait disparaître l'enveloppe de la grille : ses
+   deux enfants deviennent eux-mêmes les colonnes 2 et 3. Elle ne sert
+   qu'en dessous de 900px, où elle redevient le panneau déroulant. */
+.nav { display: contents; }
+.entete .menu { justify-self: center; }
+.nav-cta { justify-self: end; }
+
+/* Le site pose son logo en Bricolage 600 ; la maquette le veut en serif
+   italique. On garde l'italique de la maquette et la taille du site. */
+.logo {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: var(--t-logo);
+  font-weight: 600;
+  color: var(--blanc);
+  text-decoration: none;
+  letter-spacing: var(--ls-logo);
+  white-space: nowrap;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* « :not(.btn) » n'est pas une précaution de style : sans lui, cette règle
+   l'emporte sur .btn-blanc — plus spécifique qu'une classe seule — et le
+   bouton du menu se retrouve en blanc sur blanc, illisible. Son ::after
+   remplaçait de même le reflet du bouton par un soulignement. */
+.menu a:not(.btn) {
+  font-family: var(--f-sans);
+  font-size: var(--t-menu);
+  line-height: var(--lh-menu);
+  font-weight: 400;
+  color: rgba(255,255,255,.93);
+  text-decoration: none;
+  position: relative;
+  padding: 4px 0;
+  transition: color .25s;
+}
+/* Le trait qui se déploie sous le lien au survol. */
+.menu a:not(.btn)::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--or);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .3s cubic-bezier(.2,.8,.3,1);
+}
+.menu a:not(.btn):hover { color: var(--blanc); }
+.menu a:not(.btn):hover::after { transform: scaleX(1); transform-origin: left; }
+
+.burger {
+  display: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 8px;
+  width: 42px;
+  height: 38px;
+}
+.burger span {
+  display: block;
+  height: 1.5px;
+  background: var(--blanc);
+  margin: 5px 0;
+  border-radius: 2px;
+  transition: transform .3s, opacity .25s;
+}
+.burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+/* ==================================================================
+   5. Le héros
+   ================================================================== */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 150px 0 120px;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--nuit);
+}
+
+/* L'image, et sous elle le dégradé qui la remplace tant qu'elle manque.
+
+   C'est la SEULE couche que la parallaxe déplace. Le voile et le
+   contenu gardent leur place : c'est ce décalage entre les trois qui
+   fait la profondeur. Pour que le mouvement ne découvre jamais de
+   bande vide, la couche déborde en haut et en bas d'une réserve plus
+   grande que l'amplitude — le script la calcule et la pose ici. */
+.hero-fond {
+  position: absolute;
+  left: 0; right: 0;
+  top:    calc(var(--reserve-parallaxe, 0px) * -1);
+  bottom: calc(var(--reserve-parallaxe, 0px) * -1);
+  z-index: -3;
+  background-image:
+    var(--img-hero),
+    radial-gradient(ellipse 70% 55% at 50% 38%, #26070A 0%, #26070A 42%, #26070A 78%);
+  background-size: cover;
+  background-position: center;
+  will-change: transform;
+}
+
+/* Le voile : il creuse les bords pour que le texte blanc tienne, quelle
+   que soit l'image qu'on finira par poser derrière. */
+.hero-voile {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  /* Le centre n'est plus laissé transparent : la photo de boules est
+     plus claire que l'ancienne, et le surtitre doré y tombait sous le
+     seuil AA sur 3 % de ses pixels. Mesuré, pas supposé. */
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 45%, rgba(38,7,10,.42) 0%, rgba(38,7,10,.6) 70%, rgba(38,7,10,.86) 100%),
+    linear-gradient(to bottom, rgba(38,7,10,.74) 0%, rgba(38,7,10,.5) 30%, rgba(38,7,10,.62) 72%, var(--nuit) 100%);
+}
+
+/* Les halos de bokeh qui dérivent lentement. */
+.bokeh { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+.bokeh i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(26px);
+  opacity: .5;
+  animation: derive 18s ease-in-out infinite;
+}
+@keyframes derive {
+  0%, 100% { transform: translate(0,0) scale(1);      opacity: .35; }
+  50%      { transform: translate(18px,-26px) scale(1.18); opacity: .62; }
+}
+
+.hero-contenu { position: relative; z-index: 2; max-width: 820px; margin: 0 auto; }
+
+.joyeux {
+  font-family: var(--f-script);
+  font-size: clamp(42px, 6.4vw, 74px);
+  /* L'espacement entre les mots : une anglaise aux déliés longs a besoin
+     d'air pour que les mots se détachent. 0,22 em, mesuré — c'est le plus
+     grand écart qui garde le titre de l'accueil sur une seule ligne. */
+  word-spacing: .22em;
+  /* L'interligne valait 1, soit exactement la taille de la fonte. Or une
+     anglaise dessine bien plus haut : l'encre réclamait 86 px là où la
+     boîte en faisait 74. Et comme l'or est un dégradé découpé sur le
+     texte, il n'est peint que sur la boîte : le bas des lettres en
+     sortait et perdait sa couleur. L'interligne couvre maintenant
+     l'encre, et les marges en em rattrapent les pixels gagnés.
+
+     Remesuré après le passage à Great Vibes : boîte 100 px, encre 93 px,
+     3,0 px de marge en haut et 3,9 en bas. Rien n'est coupé. */
+  line-height: 1.35;
+  margin: -.17em 0 .1em;
+  font-weight: 400;
+  /* Un or qui n'est pas plat : trois arrêts et un balayage lent. */
+  background: linear-gradient(100deg, var(--or-sombre) 0%, var(--or-clair) 28%, #fff6dd 45%, var(--or-clair) 62%, var(--or-sombre) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: or-balaye 7s linear infinite;
+  filter: drop-shadow(0 2px 18px rgba(217,185,119,.35));
+}
+@keyframes or-balaye {
+  from { background-position: 180% 0; }
+  to   { background-position: -80% 0; }
+}
+
+/* Exactement la phrase du site, donc exactement sa taille (16px / 12px).
+   Le site l'écrit en bas de casse ; la maquette la veut en capitales. On
+   garde les capitales de la maquette, avec l'approche que le site réserve
+   à ses capitales. */
+.surtitre {
+  font-family: var(--f-sans);
+  font-size: var(--t-surtitre);
+  line-height: 1.5;
+  letter-spacing: var(--ls-capitales);
+  text-transform: uppercase;
+  color: var(--or);
+  /* La marge basse est portée par le bloc entier : la parité est à
+     l'intérieur, l'air repart après elle. */
+  margin: 0 0 64px;
+  font-weight: 500;
+  opacity: .92;
+}
+.surtitre i { opacity: .45; font-style: normal; }
+
+/* Le surtitre de la bannière tient sur UNE ligne, et c'est l'interlettrage
+   qui le permet — pas le corps, qui ne bouge pas. Mesuré à 1440 : il lui
+   fallait 828 px pour 772 disponibles. À 45 % de chasse en moins et des
+   écarts de 5 px au lieu de 7, il en demande 743, soit 29 px de marge.
+   L'espacement reste large : 1,23 px sur un corps de 16. */
+.hero .surtitre { letter-spacing: calc(var(--ls-capitales) * .55); }
+
+/* Le titre scripté EST le h1 de la page — la phrase qui le portait a été
+   retirée, et une page garde un titre de niveau un.
+
+   « .hero h1 » (0-1-1) est plus spécifique que « .joyeux » (0-1-0) : sans
+   ces lignes, il lui reprendrait sa fonte, sa couleur et ses marges, et
+   l'or découpé sur le texte disparaîtrait sous un blanc plein. */
+.hero h1.joyeux {
+  font-family: var(--f-script);
+  font-weight: 400;
+  /* 68 px et non 74 : avec le S capital de « Spécial » et 0,22 em entre
+     les mots, le titre demandait 805 px pour 772 disponibles. À 68 il en
+     demande 752, soit 20 px de marge. Mesuré sur neuf couples
+     corps / espacement. */
+  font-size: clamp(38px, 5.9vw, 68px);
+  line-height: 1.35;
+  letter-spacing: normal;
+  /* Plus d'air sous le titre : la bannière fait un plein écran, et son
+     contenu y flottait en bloc serré. Les écarts ont été élargis entre
+     chaque élément plutôt que de rajouter du vide en haut et en bas. */
+  margin: -.17em 0 .34em;
+  color: transparent;
+}
+
+/* Deux lignes indépendantes : mentions espacées régulièrement, puis parité. */
+.annonce {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  text-align: center;
+}
+.annonce-mentions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.annonce-mentions > i { margin: 0; }
+.annonce .parite {
+  white-space: normal;
+  max-width: 100%;
+  text-align: center;
+}
+
+/* La ligne de parité : une précision, pas un slogan. Entre parenthèses,
+   comme demandé. */
+.parite {
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: clamp(14px, 1.15vw, 16px);
+  line-height: 1.45;
+  letter-spacing: -.1px;
+  /* Elle vit dans le surtitre : il faut lui retirer ce qu'il impose. */
+  text-transform: none;
+  display: block;
+  /* La couleur du surtitre, juste au-dessus : les deux lignes se lisent
+     comme un seul bloc d'annonce, et la seconde précise la première. */
+  color: var(--or);
+  margin: 7px 0 0;
+  opacity: .96;
+}
+
+/* --- La date, mise en avant ---------------------------------------
+   Glissée dans le surtitre, elle se perdait au milieu de trois mentions
+   en capitales, et poussait la ligne à passer sur deux rangs. Elle a
+   maintenant sa propre pastille, posée juste AU-DESSUS DES BOUTONS :
+   c'est le dernier endroit que l'œil traverse avant de cliquer, et la
+   question « c'est quand ? » est la dernière à se poser avant de
+   s'inscrire.
+
+   Pas de « backdrop-filter » ici : un calque filtré refait son fond à
+   chaque image de défilement, et c'est exactement ce qu'on a retiré de
+   la barre du haut pour la fluidité. Un fond translucide suffit. */
+.date-cle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 11px;
+  margin: 0 0 52px;
+  padding: 11px 24px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(239,217,164,.5);
+  background: rgba(38,7,10,.52);
+  box-shadow: 0 0 0 4px rgba(239,217,164,.07), 0 16px 36px -22px rgba(0,0,0,.85);
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: clamp(17px, 1.55vw, 22px);
+  line-height: 1.25;
+  letter-spacing: -.2px;
+  color: var(--or-clair);
+  white-space: nowrap;
+}
+.date-cle .etiquette {
+  font-family: var(--f-sans);
+  font-size: var(--t-etiquette);
+  font-weight: 500;
+  letter-spacing: var(--ls-etiquette);
+  text-transform: uppercase;
+  color: var(--or);
+  opacity: .82;
+}
+.date-cle time { font-variant-numeric: lining-nums; }
+
+@media (max-width: 430px) {
+  /* En dessous, « Rendez-vous » et la date ne tiennent plus côte à côte
+     sans réduire la date — et c'est la date qu'on veut lisible. */
+  .date-cle { gap: 0; flex-direction: column; align-items: center; padding: 9px 20px 11px; }
+  .date-cle .etiquette { margin-bottom: 2px; }
+}
+
+
+.hero h1 {
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: var(--t-hero);
+  line-height: var(--lh-hero);
+  letter-spacing: var(--ls-hero);
+  color: var(--blanc);
+  margin: 0 0 26px;
+}
+.hero h1 em {
+  display: block;
+  font-style: italic;
+  color: #fff;
+}
+
+/* Les étincelles autour du titre. */
+.etincelle {
+  display: inline-block;
+  color: var(--or-clair);
+  font-size: .42em;
+  vertical-align: super;
+  margin-left: .12em;
+  animation: scintille 2.6s ease-in-out infinite;
+}
+.etincelle:nth-of-type(2) { animation-delay: 1.1s; }
+@keyframes scintille {
+  0%, 100% { opacity: .35; transform: scale(.82) rotate(0deg); }
+  50%      { opacity: 1;   transform: scale(1.18) rotate(22deg); }
+}
+
+.hero p.accroche {
+  font-family: var(--f-sans);
+  font-size: var(--t-accroche);
+  line-height: var(--lh-accroche);
+  color: var(--sur-sombre);
+  max-width: 560px;
+  margin: 0 auto 36px;
+}
+
+.hero-boutons {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* La ligne de sapins, en bas du héros. Dessinée, donc rien à fournir. */
+.sapins {
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  width: 100%;
+  height: 160px;
+  z-index: 1;
+  fill: #26070A;
+  opacity: .92;
+  pointer-events: none;
+}
+
+/* ==================================================================
+   6. Sections — ossature commune
+   ================================================================== */
+.section { position: relative; padding: 92px 0; }
+.section-creme  { background: var(--creme); }
+.section-sombre { background: var(--bordeaux); color: var(--blanc); }
+
+/* Un grain d'étoiles très discret sur les sections sombres. */
+.section-sombre::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,235,200,.5), transparent),
+    radial-gradient(1.5px 1.5px at 78% 12%, rgba(255,235,200,.38), transparent),
+    radial-gradient(1.5px 1.5px at 33% 72%, rgba(255,235,200,.42), transparent),
+    radial-gradient(1.5px 1.5px at 88% 64%, rgba(255,235,200,.32), transparent),
+    radial-gradient(1.5px 1.5px at 58% 36%, rgba(255,235,200,.3), transparent);
+  pointer-events: none;
+}
+.section-sombre > * { position: relative; z-index: 1; }
+
+/* « Nos tranches d'âge » sur le site : Diphylleia 29px/600, ls -2px. */
+.titre-section {
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: var(--t-section);
+  line-height: var(--lh-section);
+  letter-spacing: var(--ls-section);
+  margin: 0 0 12px;
+  text-align: center;
+  color: var(--rouge-profond);
+}
+.section-sombre .titre-section { color: var(--blanc); }
+
+/* La FAQ a son propre titre sur le site — « Ce que tout le monde se
+   demande », en Bricolage 44px et non en Diphylleia. */
+.titre-faq {
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: var(--t-faq-titre);
+  line-height: var(--lh-faq-titre);
+  letter-spacing: var(--ls-faq-titre);
+}
+
+.sous-titre-section {
+  text-align: center;
+  font-family: var(--f-sans);
+  font-size: var(--t-petit);
+  line-height: var(--lh-petit);
+  color: var(--sur-sombre-faible);
+  margin: 0 0 46px;
+}
+
+/* ==================================================================
+   7. Les tranches d'âge + la carte « prochaine soirée »
+   ================================================================== */
+.ages .titre-section { margin-bottom: 30px; }
+
+.pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+  justify-content: center;
+  /* Resserré : la note qui suit appartient aux pastilles, elle ne doit pas
+     flotter entre elles et la carte. L'air repart après la note. */
+  margin-bottom: 18px;
+}
+
+/* La note des tranches d'âge. Un texte de précision, pas une annonce : il
+   se lit en petit, dans le gris du corps, et sur une mesure courte pour
+   rester confortable malgré sa longueur. */
+.note-ages {
+  max-width: 680px;
+  margin: 0 auto 50px;
+  text-align: center;
+  font-family: var(--f-sans);
+  font-size: var(--t-petit);
+  line-height: 1.65;
+  color: var(--texte-doux);
+}
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bordeaux-pastille);
+  color: var(--blanc);
+  font-family: var(--f-sans);
+  font-size: var(--t-pastille);
+  line-height: 1;
+  font-weight: 500;
+  padding: 12px 24px;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px -8px rgba(38,7,10,.8);
+  transition: transform .3s cubic-bezier(.2,.8,.3,1), box-shadow .3s, background-color .3s;
+  cursor: default;
+}
+.pastille:hover {
+  transform: translateY(-3px) scale(1.04);
+  background: var(--bordeaux-pastille-survol);
+  box-shadow: 0 12px 24px -10px rgba(38,7,10,.95);
+}
+.pastille b { color: var(--or-clair); font-weight: 400; transition: transform .4s; display: inline-block; }
+.pastille:hover b { transform: rotate(90deg) scale(1.2); }
+
+.carte-soiree {
+  position: relative;
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 50px 40px 46px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  /* Trois couches : le voile rouge qui garde le texte blanc lisible, la
+     photo de boules, et sous elle le dégradé qui la remplace si elle
+     manque — le voile étant translucide, il le teinte de la même façon. */
+  /* Le repli : ce qu'on voit si la photo manque. Le voile étant
+     translucide, il le teinte exactement de la même façon. */
+  background: linear-gradient(160deg, #26070A 0%, #26070A 48%, #26070A 100%);
+  box-shadow: var(--ombre-forte);
+  color: var(--blanc);
+  /* Les deux couches ci-dessous sont en z-index négatif : elles passent
+     derrière le texte sans qu'on ait à positionner chaque enfant. Pour
+     qu'elles ne glissent pas DERRIÈRE le fond de section, il faut que la
+     carte soit son propre contexte d'empilement — d'où l'isolation. */
+  isolation: isolate;
+  transition: transform .5s cubic-bezier(.16,1,.3,1), box-shadow .5s;
+}
+/* La photo, sur sa propre couche : c'est elle seule qui zoome. */
+.carte-soiree::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--img-soiree);
+  background-size: cover;
+  background-position: center;
+  transition: transform .9s cubic-bezier(.16,1,.3,1);
+}
+/* Le voile qui garde le texte lisible, et le liseré doré posé en
+   incrustation pour ne pas manger de place. Peint après la photo, donc
+   par-dessus : c'est l'ordre du document qui l'impose, à z-index égal. */
+.carte-soiree::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  border: 1px solid rgba(239,217,164,.28);
+  background: linear-gradient(160deg, rgba(38,7,10,.88) 0%, rgba(38,7,10,.91) 48%, rgba(38,7,10,.94) 100%);
+  pointer-events: none;
+  transition: border-color .5s, box-shadow .5s;
+}
+.carte-soiree:hover {
+  transform: translateY(-9px);
+  box-shadow: 0 44px 76px -32px rgba(38,7,10,.92);
+}
+.carte-soiree:hover::before { transform: scale(1.085); }
+.carte-soiree:hover::after {
+  border-color: rgba(239,217,164,.58);
+  box-shadow: inset 0 0 44px -14px rgba(239,217,164,.3);
+}
+.carte-soiree .label {
+  font-family: var(--f-sans);
+  font-size: var(--t-etiquette);
+  font-weight: 500;
+  letter-spacing: var(--ls-capitales);
+  text-transform: uppercase;
+  color: var(--or-clair);
+  opacity: .85;
+  margin: 0 0 14px;
+}
+/* « Prochaine soirée – la date » sur le site : DM Serif 36px/700. */
+.carte-soiree h3 {
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: var(--t-soiree);
+  line-height: var(--lh-soiree);
+  margin: 0 0 10px;
+}
+.carte-soiree .quand {
+  /* C'est la ligne que le lecteur cherche sur cette carte : elle passe
+     en serif, à la taille d'un sous-titre, et en or plutôt qu'en blanc
+     atténué. Elle était en petit texte gris-blanc, sous un titre deux
+     fois plus gros — on ne la voyait pas. */
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: clamp(20px, 2.1vw, 26px);
+  line-height: 1.25;
+  letter-spacing: -.4px;
+  color: var(--or-clair);
+  margin: 2px 0 4px;
+}
+.carte-soiree .quand-note {
+  font-family: var(--f-sans);
+  font-size: var(--t-petit);
+  line-height: var(--lh-petit);
+  color: rgba(255,255,255,.78);
+  margin: 0 0 26px;
+}
+/* L'étincelle dorée, en bas à droite. */
+.carte-soiree .deco {
+  position: absolute;
+  right: 34px;
+  bottom: 26px;
+  font-size: 26px;
+  color: var(--or-clair);
+  opacity: .55;
+  animation: scintille 3.4s ease-in-out infinite;
+}
+
+/* ==================================================================
+   8. Le concept
+   ================================================================== */
+.concept-haut {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 70px;
+  align-items: center;
+  margin-bottom: 72px;
+}
+
+.label-or {
+  font-family: var(--f-sans);
+  font-size: var(--t-etiquette);
+  letter-spacing: var(--ls-capitales);
+  text-transform: uppercase;
+  color: var(--or);
+  margin: 0 0 20px;
+  font-weight: 500;
+}
+
+/* Le titre de la section, à la taille des autres titres du site. C'est
+   « .label-or » qui porte la classe, mais plus son dessin : le carrousel
+   qui portait les grands titres a été retiré, et « Le concept » a pris
+   sa place. D'où la remise à zéro explicite de ce que l'étiquette posait
+   — capitales, interlettrage, petit corps. */
+.concept-haut h2.label-or {
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: var(--t-histoire);
+  line-height: var(--lh-histoire);
+  letter-spacing: var(--ls-histoire);
+  text-transform: none;
+  color: var(--blanc);
+  margin: 0 0 22px;
+}
+
+.concept-haut p {
+  font-family: var(--f-sans);
+  font-size: var(--t-accroche);
+  line-height: var(--lh-accroche);
+  color: var(--sur-sombre);
+  margin: 0 0 26px;
+  max-width: 460px;
+}
+
+/* L'image en arche. */
+.arche {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  justify-self: end;
+  aspect-ratio: 4 / 4.6;
+  border-radius: 50% 50% 18px 18px / 32% 32% 18px 18px;
+  overflow: hidden;
+  background: linear-gradient(165deg, #1f4d2e 0%, #10381f 45%, #0c2718 100%);
+  box-shadow: var(--ombre-forte);
+  transition: transform .55s cubic-bezier(.16,1,.3,1), box-shadow .55s;
+}
+/* La photo sur sa propre couche : l'arche garde sa forme pendant que
+   l'image grandit dedans. */
+.arche::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--img-concept);
+  background-size: cover;
+  background-position: center;
+  transition: transform .9s cubic-bezier(.16,1,.3,1), filter .55s;
+}
+.arche::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(239,217,164,.22);
+  box-shadow: inset 0 -70px 90px -50px rgba(38,7,10,.75);
+  transition: border-color .55s, box-shadow .55s;
+}
+.arche:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 46px 76px -30px rgba(38,7,10,.9);
+}
+.arche:hover::before { transform: scale(1.09); filter: saturate(1.1) brightness(1.05); }
+.arche:hover::after {
+  border-color: rgba(239,217,164,.55);
+  box-shadow: inset 0 -70px 90px -50px rgba(38,7,10,.58), inset 0 0 50px -16px rgba(239,217,164,.28);
+}
+
+/* Le gras du texte du concept : un ton plus clair que le corps, pas plus
+   gros. Sur fond sombre, la graisse suffit à détacher. */
+.concept-texte strong { color: var(--blanc); font-weight: 600; }
+
+/* Les quatre cartes. */
+.cartes-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.carte {
+  background: linear-gradient(165deg, var(--bordeaux-2) 0%, rgba(38,7,10,.75) 100%);
+  border: 1px solid rgba(239,217,164,.14);
+  border-radius: var(--r);
+  padding: 24px 20px 26px;
+  transition: transform .35s cubic-bezier(.2,.8,.3,1), background-color .35s, border-color .35s, box-shadow .35s;
+}
+.carte:hover {
+  transform: translateY(-6px);
+  background: linear-gradient(165deg, var(--bordeaux-3) 0%, rgba(38,7,10,.85) 100%);
+  border-color: rgba(239,217,164,.34);
+  box-shadow: var(--ombre);
+}
+.carte .ico {
+  width: 34px; height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(239,217,164,.1);
+  border: 1px solid rgba(239,217,164,.2);
+  color: var(--or-clair);
+  margin-bottom: 15px;
+  transition: transform .4s cubic-bezier(.2,.8,.3,1), background-color .35s;
+}
+.carte:hover .ico { transform: rotate(-8deg) scale(1.08); background: rgba(239,217,164,.18); }
+/* Les quatre cartes du site : titre Bricolage 22px/600 ls -0.7px,
+   texte Poppins 15px/22.5px. */
+.carte h3 {
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: var(--t-carte);
+  line-height: 1.2;
+  letter-spacing: var(--ls-carte);
+  margin: 0 0 10px;
+  color: var(--blanc);
+}
+.carte p {
+  font-family: var(--f-sans);
+  font-size: var(--t-petit);
+  line-height: var(--lh-petit);
+  color: var(--sur-sombre-faible);
+  margin: 0;
+}
+
+/* ==================================================================
+   9. Notre histoire
+   ================================================================== */
+.histoire {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 70px;
+  align-items: center;
+}
+.histoire-img {
+  position: relative;
+  /* LE RAPPORT EXACT DU FICHIER, 1023 × 1132. C'est ce qui fait qu'on la
+     voit ENTIÈRE : à n'importe quel autre rapport, « cover » en rognerait
+     les bords, et « contain » laisserait des bandes vides. Changer de
+     photo ici demande donc de changer aussi ces deux nombres. */
+  aspect-ratio: 1023 / 1132;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: linear-gradient(160deg, #26070A 0%, #26070A 45%, #26070A 100%);
+  box-shadow: var(--ombre);
+  transition: transform .55s cubic-bezier(.16,1,.3,1), box-shadow .55s;
+}
+.histoire-img::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--img-histoire);
+  background-size: cover;
+  background-position: center;
+  transition: transform .9s cubic-bezier(.16,1,.3,1), filter .55s;
+}
+/* Le liseré n'apparaît qu'au survol : posé en permanence, il ferait un
+   cadre doré de plus sur une page qui en a déjà deux. */
+.histoire-img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(239,217,164,0);
+  transition: border-color .55s, box-shadow .55s;
+}
+.histoire-img:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 46px 76px -30px rgba(38,7,10,.85);
+}
+.histoire-img:hover::before { transform: scale(1.09); filter: saturate(1.1) brightness(1.05); }
+.histoire-img:hover::after {
+  border-color: rgba(239,217,164,.5);
+  box-shadow: inset 0 0 50px -16px rgba(239,217,164,.3);
+}
+.histoire-texte { max-width: 430px; }
+/* ── RÈGLE INERTE ─────────────────────────────────────────────────
+   Elle ne s'applique pas, et ce depuis toujours : « .histoire-texte p »
+   (0-1-1) est plus spécifique que « .script-or » (0-1-0) et déclarée
+   plus bas. « Notre histoire » s'affiche donc en petite sans-serif, ce
+   qui lui va comme surtitre — c'est le rendu que tu as validé.
+
+   Laissée ici, et signalée, parce que l'activer est un choix de dessin
+   et non une correction : il suffirait de la renommer
+   « .histoire-texte .script-or » pour que l'anglaise revienne.
+   ────────────────────────────────────────────────────────────────── */
+.script-or {
+  font-family: var(--f-script);
+  font-size: 46px;
+  color: var(--rouge);
+  margin: 0 0 4px;
+  line-height: 1.1;
+}
+.histoire-texte h2 {
+  font-family: var(--f-serif);
+  font-weight: 500;
+  font-size: var(--t-histoire);
+  line-height: var(--lh-histoire);
+  letter-spacing: var(--ls-histoire);
+  color: var(--rouge-profond);
+  margin: 0 0 18px;
+}
+.histoire-texte p {
+  font-family: var(--f-sans);
+  font-size: var(--t-accroche);
+  line-height: var(--lh-accroche);
+  color: #6b4f4a;
+  margin: 0 0 26px;
+}
+
+.histoire-texte h2 + p {
+  font-size: calc(var(--t-accroche) + 4px);
+}
+
+/* ==================================================================
+   10. Le déroulé
+   ================================================================== */
+.etapes {
+  max-width: 740px;
+  margin: 0 auto 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.etape {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 24px 16px 18px;
+  border-radius: 12px;
+  background: var(--bordeaux-surface);
+  border: 1px solid rgba(239,217,164,.1);
+  transition: transform .35s cubic-bezier(.2,.8,.3,1), background-color .35s, border-color .35s;
+}
+.etape:hover {
+  transform: translateX(7px);
+  border-color: rgba(239,217,164,.3);
+  background: #340D11;
+}
+
+/* La boule de Noël, avec son attache. */
+.boule {
+  position: relative;
+  flex: 0 0 auto;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--f-sans);
+  font-size: var(--t-numero);
+  line-height: 1;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: inset -3px -4px 8px rgba(0,0,0,.3), inset 3px 3px 7px rgba(255,255,255,.22);
+}
+.boule::before {
+  content: '';
+  position: absolute;
+  top: -5px; left: 50%;
+  transform: translateX(-50%);
+  width: 7px; height: 5px;
+  border-radius: 2px 2px 1px 1px;
+  background: var(--or-sombre);
+}
+/* La boule garde son rouge vif à elle : c'est un ornement en verre, pas
+   une commande. Elle ne suit donc pas le jeton. */
+.boule-rouge { background: radial-gradient(circle at 32% 28%, #26070A, #26070A 60%, #26070A); }
+.boule-or    { background: radial-gradient(circle at 32% 28%, #f6e2b0, var(--or) 55%, #96742f); color: #4a2d05; }
+.boule-vert  { background: radial-gradient(circle at 32% 28%, #3f8f5a, #1f6338 60%, #0f3a20); }
+.boule-nuit  { background: radial-gradient(circle at 32% 28%, #6d5a74, #3b2d45 60%, #1d1326); }
+
+/* Le déroulé du site : titre et texte à la même taille (19.2px / 16.8px),
+   c'est la graisse seule qui les sépare — 700 contre 500. */
+.etape-texte h3 {
+  font-family: var(--f-sans);
+  font-size: var(--t-etape);
+  line-height: var(--lh-etape);
+  font-weight: 700;
+  margin: 0 0 2px;
+  color: var(--blanc);
+}
+.etape-texte p {
+  font-family: var(--f-sans);
+  font-size: var(--t-etape);
+  line-height: var(--lh-etape);
+  font-weight: 500;
+  color: var(--sur-sombre-faible);
+  margin: 0;
+}
+
+.centre { text-align: center; }
+
+/* ==================================================================
+   11. La FAQ
+   ================================================================== */
+.faq { max-width: 680px; margin: 0 auto 40px; display: flex; flex-direction: column; gap: 12px; }
+.q {
+  background: var(--blanc);
+  border: 1px solid #efe2d4;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: box-shadow .3s, border-color .3s;
+}
+.q[data-ouvert] { box-shadow: 0 10px 28px -16px rgba(38,7,10,.4); border-color: #e6cfc0; }
+
+.q > button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: none;
+  border: 0;
+  padding: 20px 18px 20px 24px;
+  text-align: left;
+  font-family: var(--f-sans);
+  font-size: var(--t-question);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: var(--ls-question);
+  color: var(--nuit);
+  cursor: pointer;
+}
+.q .plus {
+  flex: 0 0 auto;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--rouge);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  line-height: 1;
+  transition: transform .35s cubic-bezier(.2,.8,.3,1), background-color .3s;
+}
+.q[data-ouvert] .plus { transform: rotate(135deg); background: var(--rouge-profond); }
+
+/* Le repli animé : 0fr → 1fr, sans hauteur à calculer en JavaScript. */
+.q .reponse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .4s cubic-bezier(.2,.8,.3,1);
+}
+.q[data-ouvert] .reponse { grid-template-rows: 1fr; }
+.q .reponse > div { overflow: hidden; }
+.q .reponse p {
+  margin: 0;
+  padding: 0 24px 22px;
+  font-family: var(--f-sans);
+  font-size: var(--t-petit);
+  line-height: var(--lh-petit);
+  color: #6b4f4a;
+}
+
+/* Le renvoi vers la page des neuf questions, sous les trois de l'accueil.
+   La section d'ici est un aperçu : elle répond aux trois questions qu'on
+   se pose avant de s'inscrire, pas aux neuf. */
+.vers-faq {
+  margin: 22px 0 0;
+  text-align: center;
+  font-family: var(--f-sans);
+  font-size: var(--t-petit);
+}
+.vers-faq a {
+  color: var(--rouge);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.vers-faq a:hover { color: var(--rouge-clair); }
+
+/* ==================================================================
+   12. Le pied de page
+   ================================================================== */
+.pied {
+  position: relative;
+  background: var(--bordeaux);
+  color: var(--blanc);
+  padding: 64px 0 28px;
+}
+
+/* La guirlande : des ampoules qui s'allument l'une après l'autre. */
+.guirlande {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  /* Pas d'overflow caché : les ampoules débordent de la ligne, c'est le
+     principe d'une guirlande. Un rognage les faisait disparaître. */
+  border-top: 1px solid rgba(239,217,164,.18);
+}
+.guirlande i {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  animation: ampoule 2.4s ease-in-out infinite;
+}
+@keyframes ampoule {
+  0%, 100% { opacity: .3; filter: none; }
+  50%      { opacity: 1;  filter: drop-shadow(0 0 7px currentColor); }
+}
+
+.pied-grille {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 40px;
+  padding-bottom: 36px;
+}
+.pied .logo {
+  font-size: var(--t-logo-pied);
+  line-height: var(--lh-logo-pied);
+  letter-spacing: var(--ls-logo-pied);
+  display: inline-block;
+  margin-bottom: 8px;
+}
+.pied-grille p,
+.pied-grille a {
+  font-family: var(--f-sans);
+  font-size: var(--t-pied-lien);
+  line-height: var(--lh-pied-lien);
+  color: var(--sur-sombre-faible);
+}
+.pied-grille p { margin: 0 0 8px; }
+/* « Liens utiles » / « Contact » : taille du site (20px / 17px), capitales
+   dorées de la maquette, et l'approche des capitales de la page.
+   Pour revenir exactement au site — bas de casse, approche normale —
+   il suffit de retirer les deux lignes marquées ci-dessous. */
+.pied h4 {
+  font-family: var(--f-sans);
+  font-size: var(--t-pied-titre);
+  line-height: var(--lh-pied-titre);
+  letter-spacing: var(--ls-capitales);   /* ← retirer pour coller au site */
+  text-transform: uppercase;             /* ← retirer pour coller au site */
+  color: var(--or);
+  margin: 0 0 14px;
+  font-weight: 600;
+}
+.pied ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+/* Le bloc contact du site est au même corps que les liens, en 500. */
+.pied ul span {
+  font-family: var(--f-sans);
+  font-size: var(--t-pied-lien);
+  line-height: var(--lh-pied-lien);
+  font-weight: 500;
+  color: var(--sur-sombre-faible);
+}
+.pied ul a { text-decoration: none; transition: color .25s, padding-left .25s; }
+.pied ul a:hover { color: var(--or-clair); padding-left: 4px; }
+
+.insta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  margin-top: 4px;
+  font-size: var(--t-insta);
+  font-weight: 500;
+  transition: color .25s;
+}
+.insta:hover { color: var(--or-clair); }
+
+.pied-bas {
+  border-top: 1px solid rgba(239,217,164,.12);
+  padding-top: 22px;
+  font-family: var(--f-sans);
+  font-size: var(--t-copy);
+  line-height: var(--lh-copy);
+  color: rgba(255,248,243,.6);
+}
+
+/* ==================================================================
+   13. L'apparition au défilement
+   ================================================================== */
+/* Le texte et les images entrent en ANIMATION, pas en transition, pour
+   la même raison que les blocs plus bas : une transition reste accrochée
+   à l'élément et se bat ensuite avec le survol, qui déplace lui aussi
+   « .arche » et « .histoire-img ». En « backwards », l'animation rend la
+   main à la feuille de style dès qu'elle est finie. */
+.apparait { opacity: 0; }
+.apparait[data-vu] {
+  opacity: 1;
+  animation: entre-doux .82s cubic-bezier(.16,1,.3,1) backwards;
+}
+@keyframes entre-doux {
+  from { opacity: 0; transform: translateY(44px) scale(.985); }
+  58%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
+
+/* --- L'entrée des blocs qui sont des objets, pas du texte -----------
+   Trois familles, trois gestes. Une transition ne convenait pas ici :
+   elle reste accrochée à l'élément, et comme le survol déplace lui
+   aussi ces blocs, les deux se marchaient dessus. Une animation en
+   « backwards » rend la main à la feuille de style dès qu'elle est
+   finie — le survol retrouve sa transition d'origine, intacte.
+   ------------------------------------------------------------------ */
+
+/* Les cartes : elles se couchent, pivotant depuis leur arête haute. */
+.apparait-carte { opacity: 0; transform-origin: 50% 0; }
+.apparait-carte[data-vu] {
+  opacity: 1;
+  animation: entre-carte .85s cubic-bezier(.16,1,.3,1) backwards;
+}
+@keyframes entre-carte {
+  from { opacity: 0; transform: perspective(820px) rotateX(26deg) translateY(72px) scale(.9); }
+  55%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Les étapes : une liste se lit de gauche à droite, elle entre pareil.
+   La boule arrive en même temps, mais en rebond. */
+.apparait-etape { opacity: 0; }
+.apparait-etape[data-vu] {
+  opacity: 1;
+  animation: entre-etape .78s cubic-bezier(.16,1,.3,1) backwards;
+}
+@keyframes entre-etape {
+  from { opacity: 0; transform: translateX(-74px) scale(.94); }
+  52%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
+.apparait-etape[data-vu] .boule {
+  animation: entre-boule .82s cubic-bezier(.3,1.7,.55,1) backwards;
+  animation-delay: inherit;   /* celui que le script a posé sur l'étape */
+}
+@keyframes entre-boule {
+  from { transform: scale(0) rotate(-120deg); }
+  to   { transform: none; }
+}
+
+/* La grande carte « Prochaine soirée » : elle avance vers le lecteur. */
+.apparait-grande { opacity: 0; }
+.apparait-grande[data-vu] {
+  opacity: 1;
+  animation: entre-grande .95s cubic-bezier(.16,1,.3,1) backwards;
+}
+@keyframes entre-grande {
+  from { opacity: 0; transform: translateY(66px) scale(.9) rotate(-1.2deg); }
+  56%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
+
+
+/* ==================================================================
+   13 bis. Les décorations de Noël
+   (classe « ornement » et non « deco » : « .deco » est déjà pris par
+   l'étincelle dorée de la carte « Prochaine soirée ».)
+
+   TROIS COUCHES, et c'est la clé : une entrée et une boucle qui
+   écrivent toutes deux « transform » sur le même élément s'écrasent
+   l'une l'autre. Séparées, elles se composent.
+
+     .ornement          place, dimensionne, oriente — ne bouge jamais
+       .ornement-entree  l'arrivée : opacité + déplacement, une fois
+         .ornement-boucle la vie d'après : rotation ou flottement, sans fin
+
+   Les PNG sont recadrés sur leur silhouette : la largeur CSS est donc
+   la largeur du DESSIN, pas celle d'une boîte à moitié transparente.
+   Le père Noël perdait 23 % de sa largeur en marges vides.
+   ================================================================== */
+.ornement {
+  position: absolute;
+  pointer-events: none;
+  line-height: 0;
+}
+/* Au-dessus du fond de section, sous le contenu. « .section-sombre > * »
+   pousse déjà le contenu à z-index 1 : il faut deux classes pour passer
+   devant cette règle sans la modifier. */
+.section > .ornement { z-index: 0; }
+.hero > .ornement    { z-index: 1; }   /* devant la ligne de sapins */
+
+.ornement-entree,
+.ornement-boucle,
+.ornement picture { display: block; }
+.ornement-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* L'état masqué n'existe que si le script a pu s'installer. Sans
+   JavaScript, sans IntersectionObserver, ou en mouvement réduit,
+   « ornement-prete » n'est jamais posée : les quatre PNG restent
+   visibles, à leur place finale, sans entrée ni boucle. */
+.ornement-entree { opacity: 1; }
+.ornement-prete .ornement-entree { opacity: 0; }
+.ornement-prete .ornement[data-vu] .ornement-entree { opacity: 1; }
+
+/* --- Les quatre emplacements -------------------------------------- */
+
+/* ── RETIRÉS DE LA BANNIÈRE ───────────────────────────────────────
+   Le père Noël et les cadeaux n'ont plus de balisage : la bannière est
+   nue des deux côtés. Les règles ci-dessous restent, inertes, parce
+   qu'elles ne coûtent rien et que les remettre ne demande alors que de
+   recoller les douze lignes de HTML (les images sont toujours dans
+   images/, et leurs animations plus bas aussi).
+   ────────────────────────────────────────────────────────────────── */
+/* Bannière, gouttière GAUCHE : le père Noël, debout sur la ligne de
+   sapins. Le titre est centré : ses lignes commencent à 334 px sur un
+   écran de 1440, et se rapprochent du bord à mesure qu'on rétrécit.
+   C'est ce qui fixe la largeur et le seuil de retrait. */
+.ornement-pere-noel {
+  left: clamp(4px, 1vw, 18px);
+  bottom: 40px;
+  width: clamp(140px, 14.2vw, 215px);
+}
+
+/* Bannière, gouttière DROITE : les cadeaux lui répondent. Deux masses
+   qui se font face de part et d'autre d'un titre centré — seul d'un
+   côté, le père Noël faisait pencher la bannière. Posés un peu plus
+   bas que lui : son bonnet monte, les paquets restent au sol. */
+.ornement-cadeaux {
+  right: clamp(6px, 1.6vw, 28px);
+  bottom: 30px;
+  width: clamp(132px, 13.4vw, 203px);
+}
+
+/* Déroulé : coin haut-droit, au-dessus du titre centré. */
+.ornement-clochettes {
+  right: clamp(10px, 3.4vw, 52px);
+  top: clamp(8px, 1.4vw, 18px);
+  width: clamp(88px, 10.5vw, 152px);
+}
+.ornement-clochettes .ornement-entree,
+.ornement-clochettes .ornement-boucle { transform-origin: 50% 14%; }  /* le nœud du ruban */
+
+/* FAQ : collée dans l'angle inférieur gauche de la SECTION pleine
+   largeur — pas du conteneur centré. Le PNG étant recadré, sa
+   silhouette touche réellement le bord à gauche, à zéro pixel près.
+
+   Sa largeur suit la gouttière de l'accordéon : on lui en laisse un
+   peu moins qu'avant, elle mangeait l'angle. En dessous de 1080 px
+   cette gouttière tombe trop bas — la branche n'y tiendrait plus sans
+   mordre sur les questions ou sur le bouton. */
+.ornement-branche {
+  left: 0;
+  /* Remontée dans la section : elle était posée au ras du bas, là où la
+     congère se dépose désormais, et là où une branche n'a aucune raison
+     d'être. Une branche vient d'en haut. Le pourcentage se rapporte à la
+     hauteur de la section, donc elle garde sa place quand l'accordéon
+     s'ouvre et allonge la section. */
+  bottom: 25%;
+  width: clamp(170px, calc((100vw - 846px) / 2), 312px);
+}
+/* Le pivot est posé SUR le point de contact — le pixel opaque le plus
+   à gauche du PNG, à 46 % de sa hauteur. C'est ce qui manquait : avec
+   un pivot décalé vers le haut, l'oscillation faisait rentrer puis
+   sortir ce point, et la branche décollait du bord d'environ trois
+   pixels une fois par cycle. Sur son point de contact, elle ne peut
+   plus décoller : ce pixel-là ne bouge pas, quel que soit l'angle. */
+.ornement-branche .ornement-entree,
+.ornement-branche .ornement-boucle { transform-origin: 0 46%; }
+
+/* FAQ, gouttière DROITE : le bonhomme de neige répond à la branche. Il a
+   les pieds exactement sur la ligne où la congère se forme — il se
+   retrouve donc enneigé jusqu'aux chevilles, ce qui est bien le moins
+   pour un bonhomme de neige. La congère étant peinte sur le calque fixe,
+   au-dessus de tout, c'est elle qui passe devant ses pieds : il n'y a
+   rien à régler pour ça. */
+.ornement-bonhomme {
+  right: clamp(4px, 1.4vw, 30px);
+  bottom: 0;
+  width: clamp(140px, calc((100vw - 904px) / 2), 230px);
+}
+/* Il pivote sur sa BASE : un bonhomme de neige ne décolle pas. */
+.ornement-bonhomme .ornement-entree,
+.ornement-bonhomme .ornement-boucle { transform-origin: 50% 100%; }
+
+/* --- Les entrées, une seule fois ---------------------------------- */
+.ornement-prete .ornement-pere-noel[data-vu]  .ornement-entree { animation: entre-pere      1150ms cubic-bezier(.16,1,.3,1) backwards; }
+.ornement-prete .ornement-branche[data-vu]    .ornement-entree { animation: entre-branche   1200ms cubic-bezier(.16,1,.3,1) backwards; }
+.ornement-prete .ornement-cadeaux[data-vu]    .ornement-entree { animation: entre-cadeaux   1100ms linear backwards; }
+.ornement-prete .ornement-clochettes[data-vu] .ornement-entree { animation: entre-clochettes 1450ms linear backwards; }
+.ornement-prete .ornement-bonhomme[data-vu]   .ornement-entree { animation: entre-bonhomme   1250ms linear backwards; }
+
+/* Elles arrivent de HORS CADRE, pas d'à côté. Un déplacement de 70 px
+   sur un objet de 250 se lit comme un frémissement : à cette taille,
+   il faut que l'objet soit absent de l'image au départ pour qu'on
+   voie réellement quelque chose entrer. */
+@keyframes entre-pere {
+  from { opacity: 0; transform: translate3d(-150px, 46px, 0) rotate(-9deg) scale(.82); }
+  60%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes entre-branche {
+  from { opacity: 0; transform: translate3d(-130px, 0, 0) rotate(-16deg) scale(.9); }
+  55%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
+/* Les cadeaux tombent et rebondissent deux fois — un paquet posé ne
+   s'arrête pas net. L'amortissement est dans l'écart des rebonds :
+   24 px, puis 7, puis rien. */
+@keyframes entre-cadeaux {
+  0%   { opacity: 0; transform: translate3d(0, -130px, 0) scale(.86) rotate(7deg); animation-timing-function: cubic-bezier(.5,0,.9,.55); }
+  46%  { opacity: 1; transform: translate3d(0, 0, 0)      scale(1.1) rotate(0deg); animation-timing-function: cubic-bezier(.2,.7,.4,1); }
+  64%  { opacity: 1; transform: translate3d(0, -24px, 0)  scale(.97);              animation-timing-function: cubic-bezier(.5,0,.9,.55); }
+  80%  { opacity: 1; transform: translate3d(0, 0, 0)      scale(1.04);             animation-timing-function: cubic-bezier(.2,.7,.4,1); }
+  90%  { opacity: 1; transform: translate3d(0, -7px, 0)   scale(.99);              animation-timing-function: cubic-bezier(.5,0,.9,.55); }
+  100% { opacity: 1; transform: none; }
+}
+/* Le bonhomme SORT DE LA NEIGE — il monte de sous la ligne où la congère
+   se forme — puis se balance jusqu'à l'arrêt. Pivot sur sa base : il se
+   redresse, il ne glisse pas. */
+@keyframes entre-bonhomme {
+  0%   { opacity: 0; transform: translate3d(0, 120px, 0) scale(.88) rotate(-6deg); animation-timing-function: cubic-bezier(.16,1,.3,1); }
+  56%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(4.5deg);      animation-timing-function: ease-in-out; }
+  74%  { opacity: 1; transform: rotate(-2.8deg);                                   animation-timing-function: ease-in-out; }
+  88%  { opacity: 1; transform: rotate(1.4deg);                                    animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: none; }
+}
+/* Les clochettes tombent du haut et SONNENT : cinq allers-retours qui
+   s'éteignent, au lieu d'un demi-balancement poli. */
+@keyframes entre-clochettes {
+  0%   { opacity: 0; transform: translate3d(0, -90px, 0) rotate(0deg);   animation-timing-function: cubic-bezier(.4,0,.9,.5); }
+  34%  { opacity: 1; transform: translate3d(0, 0, 0)     rotate(-19deg); animation-timing-function: ease-in-out; }
+  52%  { opacity: 1; transform: rotate(13deg);                           animation-timing-function: ease-in-out; }
+  68%  { opacity: 1; transform: rotate(-8deg);                           animation-timing-function: ease-in-out; }
+  82%  { opacity: 1; transform: rotate(4.5deg);                          animation-timing-function: ease-in-out; }
+  92%  { opacity: 1; transform: rotate(-2deg);                           animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: none; }
+}
+
+/* --- Les boucles, après l'entrée ----------------------------------
+   Chaque boucle part de « transform: none » et y revient : la reprise
+   après l'entrée ne fait donc aucun saut, et le raccord fin/début du
+   cycle est invisible. Les périodes sont volontairement différentes —
+   deux objets au même rythme ont l'air mécaniques.                   */
+.ornement-prete .ornement[data-pose] .ornement-boucle { animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+.ornement-prete .ornement-pere-noel[data-pose]  .ornement-boucle { animation-name: boucle-pere;       animation-duration: 4.4s; }
+.ornement-prete .ornement-cadeaux[data-pose]    .ornement-boucle { animation-name: boucle-cadeaux;    animation-duration: 3.6s; }
+.ornement-prete .ornement-clochettes[data-pose] .ornement-boucle { animation-name: boucle-clochettes; animation-duration: 2.9s; }
+.ornement-prete .ornement-branche[data-pose]    .ornement-boucle { animation-name: boucle-branche;    animation-duration: 5.2s; }
+.ornement-prete .ornement-bonhomme[data-pose]   .ornement-boucle { animation-name: boucle-bonhomme;   animation-duration: 4.1s; }
+
+/* Hors écran, on arrête les frais. */
+.ornement-prete .ornement:not([data-dedans]) .ornement-boucle { animation-play-state: paused; }
+
+@keyframes boucle-pere {
+  0%   { transform: translate3d(0, 0, 0)     rotate(0deg)    scale(1); }
+  25%  { transform: translate3d(0, -13px, 0) rotate(2.6deg)  scale(1.012); }
+  50%  { transform: translate3d(0, -22px, 0) rotate(0deg)    scale(1.02); }
+  75%  { transform: translate3d(0, -13px, 0) rotate(-2.6deg) scale(1.012); }
+  100% { transform: translate3d(0, 0, 0)     rotate(0deg)    scale(1); }
+}
+@keyframes boucle-cadeaux {
+  0%   { transform: translate3d(0, 0, 0)     rotate(0deg); }
+  28%  { transform: translate3d(0, -9px, 0)  rotate(-1.9deg); }
+  50%  { transform: translate3d(0, -15px, 0) rotate(0deg); }
+  78%  { transform: translate3d(0, -9px, 0)  rotate(1.9deg); }
+  100% { transform: translate3d(0, 0, 0)     rotate(0deg); }
+}
+@keyframes boucle-clochettes {
+  0%   { transform: rotate(0deg)     translate3d(0, 0, 0); }
+  25%  { transform: rotate(10.5deg)  translate3d(0, 1px, 0); }
+  75%  { transform: rotate(-10.5deg) translate3d(0, 1px, 0); }
+  100% { transform: rotate(0deg)     translate3d(0, 0, 0); }
+}
+/* Rotation SEULE : avec un pivot à la base, le moindre déplacement
+   vertical le décollerait de la neige. Il se dandine, il ne flotte pas. */
+@keyframes boucle-bonhomme {
+  0%   { transform: rotate(0deg); }
+  25%  { transform: rotate(3deg); }
+  75%  { transform: rotate(-3deg); }
+  100% { transform: rotate(0deg); }
+}
+/* Pivot sur le point de contact : l'angle peut grandir sans que le
+   bord se décolle. C'est ce qui permet 4° au lieu de 1,4°. */
+@keyframes boucle-branche {
+  0%   { transform: rotate(0deg); }
+  25%  { transform: rotate(4deg); }
+  75%  { transform: rotate(-2.8deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* --- Ce qui tient, et à partir de quelle largeur ------------------
+   Les seuils sont posés d'après la géométrie mesurée, largeur par
+   largeur : une décoration disparaît quand sa gouttière disparaît. */
+/* Les deux de la bannière partent ENSEMBLE : l'une sans l'autre fait
+   pencher le titre, et c'est précisément ce qu'on vient de corriger.
+   Le seuil est mesuré — à 1000 px le père Noël garde encore 100 px
+   d'écart au texte, en dessous la bannière devient trop étroite pour
+   porter autre chose que son titre. */
+@media (max-width: 1000px) {
+  .ornement-pere-noel,
+  .ornement-cadeaux { display: none; }
+}
+@media (max-width: 1080px) {
+  .ornement-branche,
+  .ornement-bonhomme { display: none; }
+}
+
+/* Les clochettes sont les seules à tenir jusqu'en bas : leur coin reste
+   libre partout. Les tailles ci-dessous ne sont pas choisies à l'œil —
+   c'est la plus grande qui ne touche aucun texte, cherchée largeur par
+   largeur en faisant varier la taille et en mesurant les collisions :
+   132 px tient de 900 à 730, 92 de 720 à 360, 76 à 320. En dessous, le titre
+   centré du déroulé et son sous-titre occupent tout. */
+@media (max-width: 900px) {
+  .ornement-clochettes { width: clamp(76px, 22vw, 132px); top: 4px; right: clamp(8px, 3vw, 20px); }
+}
+@media (max-width: 720px) { .ornement-clochettes { width: clamp(76px, 23vw, 92px); } }
+@media (max-width: 340px) { .ornement-clochettes { width: 76px; } }
+
+/* ==================================================================
+   14. Les écrans étroits
+   ================================================================== */
+@media (max-width: 980px) {
+  .concept-haut,
+  .histoire { grid-template-columns: 1fr; gap: 40px; }
+  .histoire-texte { max-width: none; }
+  .cartes-4 { grid-template-columns: repeat(2, 1fr); }
+  .arche { max-width: 420px; margin: 0 auto; }
+  .pied-grille { grid-template-columns: 1fr 1fr; }
+}
+
+/* Le menu bascule en burger bien avant les tailles de texte : à 16px — la
+   taille du site — les quatre liens, le logo et le bouton ne tiennent plus
+   sur une ligne en dessous de 900px, et la barre déborderait. */
+@media (max-width: 900px) {
+  .burger { display: block; }
+
+  /* Sous 900px on revient à deux blocs : logo à gauche, burger à droite. */
+  .entete .page { display: flex; justify-content: space-between; }
+
+  /* Le menu déroulant : on anime la hauteur, pas l'affichage, pour qu'il
+     glisse au lieu d'apparaître d'un bloc. */
+  .nav {
+    display: block;
+    position: absolute;
+    top: 100%; left: 16px; right: 16px;
+    background: #26070A;
+    border: 1px solid rgba(239,217,164,.16);
+    border-radius: 14px;
+    padding: 0 10px;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height .4s cubic-bezier(.2,.8,.3,1), opacity .3s, padding .3s;
+  }
+  .nav[data-ouvert] { max-height: 340px; opacity: 1; padding: 10px; }
+  /* « justify-self » ne sert pas qu'en grille : sur une boîte de bloc,
+     il la rétrécit à son contenu et la recentre. Laissé tel quel, le
+     panneau affichait une colonne de liens étroite, flottant au milieu
+     au lieu de remplir sa largeur. */
+  .entete .menu, .nav-cta { justify-self: stretch; }
+  .menu {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .menu li { width: 100%; }
+  .menu a:not(.btn) { display: block; padding: 13px 12px; }
+  .menu a:not(.btn)::after { display: none; }
+  .nav .btn { display: flex; width: 100%; margin: 6px 0; font-size: var(--t-btn); }
+}
+
+@media (max-width: 767px) {
+  .section { padding: 68px 0; }
+  .page { padding: 0 20px; }
+
+  .hero { padding: 128px 0 90px; min-height: auto; }
+  .hero-boutons .btn { width: 100%; max-width: 320px; }
+  .sapins { height: 90px; }
+
+  .carte-soiree { padding: 40px 24px 38px; }
+  .carte-soiree .deco { right: 18px; bottom: 16px; font-size: 20px; }
+
+  .cartes-4 { grid-template-columns: 1fr; }
+
+  .etape { padding: 14px 16px; gap: 14px; align-items: flex-start; }
+  .boule { margin-top: 2px; }
+
+  .pied-grille { grid-template-columns: 1fr; gap: 30px; }
+  .guirlande { gap: 10px; }
+}
+
+@media (max-width: 400px) {
+  /* La taille vient du jeton ; seul l'habillage se resserre. */
+  .pastille { padding: 9px 16px; }
+}
+
+/* ==================================================================
+   15. Mouvement réduit
+   On coupe le décor, jamais le contenu : tout reste lisible et en place.
+   ================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+  .apparait,
+  .apparait-carte,
+  .apparait-etape,
+  .apparait-grande { opacity: 1; transform: none; animation: none !important; }
+  /* Décorations à leur place finale : ni entrée, ni boucle. Et la
+     bannière ne bouge pas : la parallaxe est un mouvement comme un autre. */
+  .ornement-entree,
+  .ornement-boucle,
+  .ornement-img { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .hero-fond { transform: none !important; top: 0 !important; bottom: 0 !important; }
+  /* Le survol garde sa lumière — liseré, ombre — mais plus son geste. */
+  .carte-soiree:hover, .arche:hover, .histoire-img:hover,
+  .carte-soiree:hover::before, .arche:hover::before, .histoire-img:hover::before { transform: none !important; }
+  /* Le canvas reste : en mouvement réduit il ne porte plus que la
+     congère, qui ne bouge pas. Ce sont les flocons qu'on retire. */
+}
+
+/* À l'impression, on garde le texte et on jette le décor. */
+@media print {
+  #neige, .bokeh, .sapins, .guirlande, .entete, .ornement { display: none; }
+  .section-sombre, .pied { background: #fff !important; color: #000 !important; }
+}
+/* Le texte peut se replier sans être coupé sur les petits écrans. */
+.btn { white-space: normal; text-align: center; max-width: 100%; }
+.page > *, .etape-texte, .histoire-texte, .pied-grille > * { min-width: 0; }
+main p, main li, .pied a { overflow-wrap: anywhere; }
+.annonce-mentions > span { min-width: 0; }
+@media (max-width: 480px) {
+  .annonce-mentions { column-gap: 8px; }
+  .parite { font-size: 14px; line-height: 1.5; }
+  .carte-soiree .adresse-soiree { white-space: normal; }
+}
+</style>
+</head>
+
+<body>
+
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<canvas id="neige" aria-hidden="true"></canvas>
+
+<!-- ================================ EN-TÊTE ================================ -->
+<header class="entete" id="entete">
+  <div class="page">
+    <a href="#" class="logo">Lille In love.</a>
+
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="nav" id="menu">
+      <ul class="menu">
+        <li><a href="#haut">Accueil</a></li>
+        <li><a href="#concept">Le concept</a></li>
+        <li><a href="#deroule">Le déroulé</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+      </ul>
+      <a class="btn btn-blanc btn-sm nav-cta" href="inscription.html">Je veux participer</a>
+    </div>
+  </div>
+</header>
+
+<main id="contenu">
+
+<!-- ================================= HÉROS ================================= -->
+<section class="hero" id="haut">
+  <div class="hero-fond"></div>
+  <div class="hero-voile"></div>
+
+  <div class="bokeh" aria-hidden="true">
+    <i style="width:180px;height:180px;background:#26070A;left:8%;top:18%;animation-delay:0s"></i>
+    <i style="width:120px;height:120px;background:#d9b977;left:78%;top:12%;animation-delay:-3s"></i>
+    <i style="width:220px;height:220px;background:#26070A;left:62%;top:58%;animation-delay:-6s"></i>
+    <i style="width:90px;height:90px;background:#efd9a4;left:22%;top:66%;animation-delay:-9s"></i>
+    <i style="width:150px;height:150px;background:#26070A;left:44%;top:8%;animation-delay:-12s"></i>
+  </div>
+
+  <div class="page hero-contenu">
+    <h1 class="joyeux">Soirée Célibataire Spécial Noël</h1>
+
+    <div class="surtitre annonce">
+      <div class="annonce-mentions">
+      <span>Évènement pour célibataires à Lille</span>
+      <i aria-hidden="true">•</i>
+      <span>Lieu privatisé</span>
+      <i aria-hidden="true">•</i>
+      <span>À partir de 50 places</span>
+      </div>
+
+      <span class="parite">(Parité respectée : autant de femmes que d'hommes dans chacune de nos soirées !)</span>
+    </div>
+
+
+    <p class="date-cle">
+      <span class="etiquette">Rendez-vous</span>
+      <time datetime="2026-12-09">Mercredi 9 décembre</time>
+    </p>
+
+    <div class="hero-boutons">
+      <a class="btn btn-blanc" href="#deroule">Voir le déroulé de la soirée</a>
+    </div>
+  </div>
+
+  <svg class="sapins" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,160 L0,120 L40,70 L62,92 L96,38 L130,92 L152,70 L196,124 L224,88 L250,112
+             L286,52 L322,112 L348,88 L392,128 L430,78 L452,100 L488,44 L524,100 L546,78
+             L590,130 L628,92 L652,114 L688,58 L724,114 L746,92 L790,132 L828,74 L850,96
+             L886,40 L922,96 L944,74 L988,126 L1026,90 L1050,112 L1086,54 L1122,112
+             L1144,90 L1188,130 L1226,80 L1248,102 L1284,46 L1320,102 L1342,80 L1386,128
+             L1414,96 L1440,118 L1440,160 Z"/>
+  </svg>
+
+</section>
+
+<!-- ============================ TRANCHES D'ÂGE ============================= -->
+<section class="section section-creme ages">
+  <div class="page">
+    <h2 class="titre-section apparait">Nos tranches d'âge</h2>
+
+    <div class="pastilles apparait">
+      <span class="pastille"><b>❆</b> 18-25 ans</span>
+      <span class="pastille"><b>❆</b> 25-35 ans</span>
+      <span class="pastille"><b>❆</b> 34-45 ans</span>
+      <span class="pastille"><b>❆</b> 44-55 ans</span>
+      <span class="pastille"><b>❆</b> 54-67 ans</span>
+    </div>
+
+    <p class="note-ages apparait">
+      Ces tranches d'âge sont à titre indicatif, elles peuvent varier&nbsp;:
+      Exemple: 28 - 39 ans et 40 - 55 ans (Possibilité de s'inscrire à nos soirées si
+      places disponibles jusqu'à 3 ans en dessous ou au-dessus de la catégorie.
+      Si tu as 37 ans tu peux t'inscrire à une soirée 40 - 55 ans et si tu as
+      58 ans tu peux t'inscrire à une soirée 40 - 55 ans. etc…)
+    </p>
+
+    <div class="carte-soiree apparait-grande">
+      <p class="label">Prochaine soirée</p>
+      <h3>Spécial soirée Noël</h3>
+      <p class="quand"><time datetime="2026-12-09">Mercredi 9 décembre</time></p>
+      <p class="quand-note">28 - 39 ans&nbsp; · &nbsp;40 - 55 ans</p>
+      <p class="quand-note adresse-soiree">Adresse : <strong>JOST LILLE</strong> — 10 Rue Meurein, 59000 Lille</p>
+      <span class="deco" aria-hidden="true">❆</span>
+    </div>
+  </div>
+</section>
+
+<!-- =============================== LE CONCEPT ============================== -->
+<section class="section section-sombre" id="concept">
+  <div class="page">
+
+    <div class="concept-haut">
+      <div class="apparait">
+        <!-- « Le concept » passe en h2 : le carrousel portait les titres de
+             cette section, et il n'y a plus de carrousel. Les mots sont les
+             mêmes, seule la balise change. -->
+        <h2 class="label-or">Le concept</h2>
+
+        <div class="concept-texte">
+          <p>
+            Pour chaque soirée / événement nous sélectionnons et privatisons
+            des établissements de <strong>haut standing</strong> à Lille et ses environs, afin
+            de t’offrir une expérience chaleureuse et privilégiée.
+          </p>
+          <p>
+            <strong>Pas de speed dating</strong>, juste une vraie soirée, bien organisée où tu
+            peux rencontrer quelqu'un qui te plaît. Tu peux venir seul(e), ou
+            avec un(e) ami(e) s'il ou elle s'est inscrit(e) également.
+          </p>
+        </div>
+      </div>
+
+      <div class="arche apparait" role="img" aria-label="Un sapin de Noël décoré de rouge et d'or"></div>
+    </div>
+
+    <div class="cartes-4">
+      <article class="carte apparait-carte">
+        <div class="ico" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V7a5 5 0 0 1 10 0v4"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg>
+        </div>
+        <h3>Un lieu privatisé</h3>
+        <p>Un établissement réservé pour nous, une musique au volume qui laisse discuter. L'adresse est communiquée aux inscrits.</p>
+      </article>
+
+      <article class="carte apparait-carte">
+        <div class="ico" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>
+        </div>
+        <h3>Des profils relus</h3>
+        <p>Chaque inscription est vérifiée. Les âges et les effectifs sont équilibrés.</p>
+      </article>
+
+      <article class="carte apparait-carte">
+        <div class="ico" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/></svg>
+        </div>
+        <h3>Des mini jeux</h3>
+        <p>Une boîte à défis circule pendant la soirée pour faire bouger les tables.</p>
+      </article>
+
+      <article class="carte apparait-carte">
+        <div class="ico" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.3-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8c0 4.9-7 9.2-7 9.2Z"/></svg>
+        </div>
+        <h3>Carte âme sœur</h3>
+        <p>Une carte t’est remise à l’entrée. À toi de retrouver sa moitié : la meilleure excuse pour engager la conversation.</p>
+      </article>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================= NOTRE HISTOIRE ============================ -->
+<section class="section section-creme">
+  <div class="page histoire">
+    <div class="histoire-img apparait" role="img" aria-label="Une foule rassemblée en plein air sous des guirlandes lumineuses, un soir de fête"></div>
+
+    <div class="histoire-texte apparait">
+      <p class="script-or">Notre histoire</p>
+      <h2>Pourquoi Lille in love</h2>
+      <p>
+        Dans notre entourage, des gens bien, célibataires, qui en avaient marre des applis — mais qui ne savaient plus où rencontrer quelqu'un. Le concept est né de là.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =============================== LE DÉROULÉ ============================== -->
+<section class="section section-sombre" id="deroule">
+  <!-- Décoration : les clochettes, coin haut-droit. La seule gardée sur téléphone -->
+  <div class="ornement ornement-clochettes" aria-hidden="true">
+    <div class="ornement-entree">
+      <div class="ornement-boucle">
+        <picture>
+          <source srcset="images/clochettes-noel.webp" type="image/webp" />
+          <img class="ornement-img" src="images/clochettes-noel.png" alt=""
+            width="140" height="155" decoding="async"
+            loading="lazy" />
+        </picture>
+      </div>
+    </div>
+  </div>
+
+  <div class="page">
+    <h2 class="titre-section apparait">
+      <span class="etincelle">❆</span> Le déroulé <span class="etincelle">❆</span>
+    </h2>
+    <p class="sous-titre-section apparait">De l'accueil à minuit, une soirée pensée pour se rencontrer.</p>
+
+    <div class="etapes">
+      <div class="etape apparait-etape">
+        <span class="boule boule-rouge">1</span>
+        <div class="etape-texte">
+          <h3>Étape 1</h3>
+          <p><strong>Tu arrives</strong>, on scanne ton billet et on te remet un badge avec ton prénom ainsi que ta carte « âme sœur » pour retrouver ton binôme pendant la soirée. Un vestiaire gratuit est disponible si tu souhaites déposer tes affaires.</p>
+        </div>
+      </div>
+
+      <div class="etape apparait-etape">
+        <span class="boule boule-or">2</span>
+        <div class="etape-texte">
+          <h3>Étape 2</h3>
+          <p><strong>Rejoins le groupe</strong> : la soirée commence ! Sur les tables, des cartes avec de petites questions t’aident à briser la glace et à lancer les discussions.</p>
+        </div>
+      </div>
+
+      <div class="etape apparait-etape">
+        <span class="boule boule-vert">3</span>
+        <div class="etape-texte">
+          <h3>Étape 3</h3>
+          <p><strong>Le quart d’heure américain</strong>. Pendant 15 minutes, les femmes invitent les hommes à danser. Chacun reste libre d’accepter l’invitation.</p>
+        </div>
+      </div>
+
+      <div class="etape apparait-etape">
+        <span class="boule boule-rouge">4</span>
+        <div class="etape-texte">
+          <h3>Étape 4</h3>
+          <p><strong>La boîte à défis</strong>. Envie de jouer ? Pioche un défi amusant à relever avec les autres participants pour faire connaissance et partager quelques rires.</p>
+        </div>
+      </div>
+
+      <div class="etape apparait-etape">
+        <!-- Même couleur que l'étape 3 : c'est le même moment, inversé. -->
+        <span class="boule boule-vert">5</span>
+        <div class="etape-texte">
+          <h3>Étape 5</h3>
+          <p><strong>Le quart d’heure américain inversé</strong>. Cette fois, les hommes invitent les femmes à danser pendant 15 minutes. Chacune reste libre d’accepter l’invitation.</p>
+        </div>
+      </div>
+
+      <div class="etape apparait-etape" data-fin>
+        <span class="boule boule-nuit" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        </span>
+        <div class="etape-texte">
+          <h3>Minuit</h3>
+          <p><strong>La soirée se termine.</strong> Si l’envie est partagée, vous pouvez échanger vos coordonnées.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="centre apparait">
+      <a class="btn btn-blanc" href="inscription.html">Je veux participer</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================================= LA FAQ ================================ -->
+<section class="section section-creme" id="faq" data-congere>
+  <!-- Décoration : la branche de sapin, dans la gouttière gauche -->
+  <canvas class="congere-toile" aria-hidden="true"></canvas>
+
+  <div class="ornement ornement-branche" aria-hidden="true">
+    <div class="ornement-entree">
+      <div class="ornement-boucle">
+        <picture>
+          <source srcset="images/branche-sapin.webp" type="image/webp" />
+          <img class="ornement-img" src="images/branche-sapin.png" alt=""
+            width="360" height="364" decoding="async"
+            loading="lazy" />
+        </picture>
+      </div>
+    </div>
+  </div>
+
+  <!-- Décoration : le bonhomme de neige, dans la gouttière droite, les pieds
+       sur la ligne où la congère se forme -->
+  <div class="ornement ornement-bonhomme" aria-hidden="true">
+    <div class="ornement-entree">
+      <div class="ornement-boucle">
+        <picture>
+          <source srcset="images/bonhomme-noel.webp" type="image/webp" />
+          <img class="ornement-img" src="images/bonhomme-noel.png" alt=""
+            width="230" height="307" decoding="async"
+            loading="lazy" />
+        </picture>
+      </div>
+    </div>
+  </div>
+
+  <div class="page">
+    <h2 class="titre-section titre-faq apparait" style="margin-bottom:40px">Tes questions</h2>
+
+    <div class="faq">
+      <article class="q apparait-carte">
+        <button type="button" aria-expanded="false">
+          <span>Je viens seul(e) ou accompagné ?</span>
+          <span class="plus" aria-hidden="true">+</span>
+        </button>
+        <div class="reponse"><div><p>
+          Les deux fonctionnent. La plupart viennent seul·e·s — c'est même le
+          cas le plus fréquent, et tout est pensé pour ça. Si tu préfères
+          venir accompagné·e, ton ami·e doit s'inscrire de son côté : on
+          vous rapproche ensuite au moment de composer les tables.
+        </p></div></div>
+      </article>
+
+      <article class="q apparait-carte">
+        <button type="button" aria-expanded="false">
+          <span>Et si je ne trouve pas l'amour ?</span>
+          <span class="plus" aria-hidden="true">+</span>
+        </button>
+        <div class="reponse"><div><p>
+          Alors tu auras passé une bonne soirée dans un beau lieu, avec des
+          gens qui, comme toi, avaient envie de rencontrer du monde pour de
+          vrai. Personne ne repart avec une obligation de résultat — et
+          beaucoup repartent avec de nouveaux amis.
+        </p></div></div>
+      </article>
+
+      <article class="q apparait-carte">
+        <button type="button" aria-expanded="false">
+          <span>On va me reconnaître.</span>
+          <span class="plus" aria-hidden="true">+</span>
+        </button>
+        <div class="reponse"><div><p>
+          La soirée est privée et les photos ne sont jamais publiées sans
+          accord. Ta candidature n’est lue que par notre équipe, et ton
+          nom de famille n'apparaît nulle part pendant la soirée : les badges
+          ne portent que le prénom.
+        </p></div></div>
+      </article>
+    </div>
+
+    <div class="centre apparait">
+      <p class="vers-faq"><a href="faq.html">Voir les neuf questions&nbsp;→</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- =============================== PIED DE PAGE ============================ -->
+<footer class="pied">
+  <div class="guirlande" id="guirlande" aria-hidden="true"></div>
+
+  <div class="page">
+    <div class="pied-grille">
+      <div>
+        <a href="#haut" class="logo">Lille in Love.</a>
+        <p>Soirées célibataires à Lille</p>
+        <a class="insta" href="https://www.instagram.com/lilleinlove.events/" target="_blank" rel="noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          Instagram
+        </a>
+      </div>
+
+      <div>
+        <h4>Liens utiles</h4>
+        <ul>
+          <li><a href="mentions-legales.html">Mentions légales</a></li>
+          <li><a href="reglement.html">Règlement</a></li>
+          <li><a href="politique-de-confidentialite.html">Politique de confidentialité</a></li>
+          <li><a href="cgv.html">CGV</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:info@in-love.fr">info@in-love.fr</a></li>
+          <li><span>Lille</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pied-bas">
+      Copyright © <span id="annee">2026</span>. Tous droits réservés, Lille in Love
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ------------------------------------------------------------------
+     L'année du pied de page — pour ne pas avoir à y revenir.
+     ------------------------------------------------------------------ */
+  document.getElementById('annee').textContent = String(new Date().getFullYear());
+
+  /* ------------------------------------------------------------------
+     L'en-tête qui se pose sur le fond dès qu'on quitte le héros.
+     ------------------------------------------------------------------ */
+  var entete = document.getElementById('entete');
+  var colle = null;
+  function regardeLeScroll() {
+    // On ne touche à l'attribut qu'au franchissement : le reposer à
+    // chaque image de défilement invalide le style pour rien.
+    var veut = window.scrollY > 40;
+    if (veut === colle) return;
+    colle = veut;
+    if (veut) entete.setAttribute('data-colle', '');
+    else entete.removeAttribute('data-colle');
+  }
+  regardeLeScroll();
+  window.addEventListener('scroll', regardeLeScroll, { passive: true });
+
+  /* ------------------------------------------------------------------
+     Le menu des petits écrans.
+     ------------------------------------------------------------------ */
+  var burger = document.getElementById('burger');
+  var menu = document.getElementById('menu');
+  burger.addEventListener('click', function () {
+    var ouvert = menu.hasAttribute('data-ouvert');
+    if (ouvert) menu.removeAttribute('data-ouvert');
+    else menu.setAttribute('data-ouvert', '');
+    burger.setAttribute('aria-expanded', String(!ouvert));
+    burger.setAttribute('aria-label', ouvert ? 'Ouvrir le menu' : 'Fermer le menu');
+  });
+  // Un clic sur un lien referme le menu : sinon il reste ouvert par-dessus
+  // la section qu'on vient de demander.
+  menu.addEventListener('click', function (e) {
+    if (e.target.closest('a')) {
+      menu.removeAttribute('data-ouvert');
+      burger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  /* ------------------------------------------------------------------
+     L'apparition au défilement.
+
+     On mesure la position plutôt que d'écouter un IntersectionObserver.
+     L'observateur rapporte l'état à l'instant où il calcule : un élément
+     traversé entre deux calculs — défilement rapide, molette appuyée,
+     balayage sur mobile — n'est jamais signalé, et reste invisible pour
+     de bon. Vérifié ici : à vitesse soutenue, un cinquième de la page ne
+     s'affichait plus. Une lecture de rect au moment voulu, elle, ne peut
+     pas rater son objet : elle regarde où les choses sont, pas où elles
+     sont passées.
+     ------------------------------------------------------------------ */
+  var FAMILLES = '.apparait, .apparait-carte, .apparait-etape, .apparait-grande';
+  function estAParaitre(n) {
+    return n.classList && (n.classList.contains('apparait') || n.classList.contains('apparait-carte') ||
+                           n.classList.contains('apparait-etape') || n.classList.contains('apparait-grande'));
+  }
+  var aParaitre = Array.prototype.slice.call(document.querySelectorAll(FAMILLES));
+
+  if (calme) {
+    aParaitre.forEach(function (el) { el.setAttribute('data-vu', ''); });
+  } else {
+    // Le décalage se calcule entre voisins immédiats : les cartes d'une même
+    // rangée entrent l'une après l'autre, les sections non.
+    aParaitre.forEach(function (el) {
+      var parent = el.parentElement;
+      var freres = parent ? Array.prototype.filter.call(parent.children, estAParaitre) : [];
+      var rang = freres.indexOf(el);
+      var retard = (rang > 0 ? Math.min(rang, 4) * 90 : 0) + 'ms';
+      el.style.transitionDelay = retard;
+      el.style.animationDelay = retard;   // les cartes entrent en animation
+    });
+
+    var enAttente = false;
+    function balaye() {
+      enAttente = false;
+      // Le déclenchement se fait un peu AVANT que l'élément entre dans
+      // l'écran. Réglé à 92 % de la hauteur, le sixième point du déroulé
+      // finissait d'arriver 1,1 s après être apparu : on croyait la page
+      // en retard sur le doigt. Elle ne l'était pas, elle arrivait tard.
+      var limite = window.innerHeight + 90;
+      for (var i = aParaitre.length - 1; i >= 0; i--) {
+        if (aParaitre[i].getBoundingClientRect().top < limite) {
+          aParaitre[i].setAttribute('data-vu', '');
+          aParaitre.splice(i, 1);   // révélé une fois, on ne le repèse plus
+        }
+      }
+      if (!aParaitre.length) {
+        window.removeEventListener('scroll', demande);
+        window.removeEventListener('resize', demande);
+      }
+    }
+    function demande() {
+      if (enAttente) return;
+      enAttente = true;
+      requestAnimationFrame(balaye);
+    }
+    window.addEventListener('scroll', demande, { passive: true });
+    window.addEventListener('resize', demande);
+    balaye();
+  }
+
+  /* ------------------------------------------------------------------
+     Les décorations de Noël : l'entrée, puis la boucle.
+
+     Le rendu de base les montre déjà en place. L'état masqué de
+     préparation n'existe que sous « ornement-prete », posée ici — et
+     seulement si l'observateur peut réellement s'installer. Sans
+     JavaScript, sans IntersectionObserver ou en mouvement réduit, on
+     ne passe jamais par cette ligne : les quatre PNG restent visibles,
+     immobiles. Aucun cas ne les laisse invisibles faute de script.
+
+     L'observateur ne se détache PAS après l'entrée, contrairement à la
+     version précédente : il sert aussi à mettre les boucles en pause
+     dès qu'une décoration quitte l'écran. L'entrée, elle, est gardée
+     par un attribut — elle ne peut se jouer qu'une fois.
+     ------------------------------------------------------------------ */
+  var ornements = Array.prototype.slice.call(document.querySelectorAll('.ornement'));
+  if (ornements.length && !calme && typeof IntersectionObserver === 'function') {
+    document.documentElement.classList.add('ornement-prete');
+
+    var guetteurOrnement = new IntersectionObserver(function (entrees) {
+      var rang = 0;
+      for (var i = 0; i < entrees.length; i++) {
+        var e = entrees[i], el = e.target;
+        // « isIntersecting » seul ne suffit pas : en défilant vite, une
+        // décoration peut être DÉJÀ passée au moment où l'observateur
+        // calcule, et elle resterait invisible pour toujours. On la
+        // considère donc aussi comme vue si son haut est au-dessus du
+        // bas de l'écran.
+        var dedans = e.isIntersecting || e.boundingClientRect.top < window.innerHeight;
+        if (dedans) el.setAttribute('data-dedans', '');
+        else el.removeAttribute('data-dedans');
+        if (!dedans || el.hasAttribute('data-vu')) continue;
+
+        var couche = el.querySelector('.ornement-entree');
+        // Deux décorations dans la même passe : 100 ms les séparent.
+        if (couche && rang) couche.style.animationDelay = '100ms';
+        rang++;
+        el.setAttribute('data-vu', '');
+
+        // La boucle ne prend le relais qu'une fois l'entrée finie, et
+        // l'entrée est alors détachée : elle garderait sinon un calque
+        // de composition en vie pour une animation terminée.
+        (function (bloc, surface) {
+          if (!surface) { bloc.setAttribute('data-pose', ''); return; }
+          surface.addEventListener('animationend', function () {
+            this.style.animation = 'none';
+            bloc.setAttribute('data-pose', '');
+          }, { once: true });
+        })(el, couche);
+      }
+    }, { rootMargin: '0px 0px -4% 0px' });
+
+    for (var d = 0; d < ornements.length; d++) guetteurOrnement.observe(ornements[d]);
+  }
+
+  /* ------------------------------------------------------------------
+     La parallaxe de la bannière.
+
+     Elle ne touche QUE la couche d'image : le voile et le contenu
+     gardent leur place, et c'est le décalage entre les trois qui fait
+     la profondeur. Le déplacement se lit sur la progression de la
+     bannière dans la fenêtre, de -1 (elle arrive par le bas) à +1
+     (elle est sortie par le haut) ; il est donc continu, et aussi
+     fluide en remontant qu'en descendant.
+
+     La réserve d'image posée en CSS est toujours plus grande que
+     l'amplitude : aucune bande vide ne peut apparaître.
+     ------------------------------------------------------------------ */
+  var banniere = document.getElementById('haut');
+  var fondBanniere = document.querySelector('.hero-fond');
+  if (banniere && fondBanniere && !calme) {
+    var AMPLI = 0, attenteP = false;
+
+    function regleLaReserve() {
+      AMPLI = window.innerWidth <= 767 ? 20 : 70;
+      document.documentElement.style.setProperty('--reserve-parallaxe', (AMPLI + 26) + 'px');
+    }
+
+    function bougeLeFond() {
+      attenteP = false;
+      var r = banniere.getBoundingClientRect();
+      var h = window.innerHeight;
+      if (r.bottom < -60 || r.top > h + 60) return;      // hors champ : rien à calculer
+      var prog = (r.top + r.height / 2 - h / 2) / ((h + r.height) / 2);
+      if (prog < -1) prog = -1; else if (prog > 1) prog = 1;
+      fondBanniere.style.transform = 'translate3d(0,' + (-prog * AMPLI).toFixed(2) + 'px,0)';
+    }
+
+    function demandeParallaxe() {
+      if (attenteP) return;
+      attenteP = true;
+      requestAnimationFrame(bougeLeFond);
+    }
+
+    regleLaReserve();
+    bougeLeFond();
+    window.addEventListener('scroll', demandeParallaxe, { passive: true });
+    window.addEventListener('resize', function () { regleLaReserve(); bougeLeFond(); });
+  }
+
+  /* ------------------------------------------------------------------
+     Le carrousel du concept — retiré de la page, le code reste inerte.
+     Tout ce qui suit est gardé par « diapos.length » : sans diapositive,
+     aucune minuterie ne tourne et aucun écouteur n'est posé.
+     ------------------------------------------------------------------ */
+  var diapos = Array.prototype.slice.call(document.querySelectorAll('[data-diapo]'));
+  var puces = Array.prototype.slice.call(document.querySelectorAll('#puces button'));
+  var courante = 0;
+  var minuterie = null;
+
+  function montre(i) {
+    courante = (i + diapos.length) % diapos.length;
+    diapos.forEach(function (d, n) {
+      if (n === courante) { d.hidden = false; d.setAttribute('data-actif', ''); }
+      else { d.hidden = true; d.removeAttribute('data-actif'); }
+    });
+    puces.forEach(function (p, n) {
+      p.setAttribute('aria-current', n === courante ? 'true' : 'false');
+    });
+  }
+
+  function relance() {
+    if (calme) return;
+    clearInterval(minuterie);
+    minuterie = setInterval(function () { montre(courante + 1); }, 6500);
+  }
+
+  puces.forEach(function (p, n) {
+    p.addEventListener('click', function () { montre(n); relance(); });
+  });
+
+  // Ce script sert aussi à « inscription.html », où il n'y a ni carrousel
+  // ni concept : tout ce qui suit doit survivre à l'absence du bloc.
+  var zoneConcept = diapos.length ? document.getElementById('concept') : null;
+  if (zoneConcept) {
+    // On met le carrousel en pause pendant la lecture : un texte qui change
+    // sous les yeux de quelqu'un qui le lit est une petite trahison.
+    zoneConcept.addEventListener('mouseenter', function () { clearInterval(minuterie); });
+    zoneConcept.addEventListener('mouseleave', relance);
+    zoneConcept.addEventListener('focusin', function () { clearInterval(minuterie); });
+    relance();
+  }
+
+  /* ------------------------------------------------------------------
+     La FAQ.
+     ------------------------------------------------------------------ */
+  document.querySelectorAll('.q > button').forEach(function (bouton) {
+    bouton.addEventListener('click', function () {
+      var carte = bouton.parentElement;
+      var ouvert = carte.hasAttribute('data-ouvert');
+      if (ouvert) carte.removeAttribute('data-ouvert');
+      else carte.setAttribute('data-ouvert', '');
+      bouton.setAttribute('aria-expanded', String(!ouvert));
+    });
+  });
+
+  /* ------------------------------------------------------------------
+     La guirlande du pied de page.
+     Le nombre d'ampoules suit la largeur : une guirlande qui déborde
+     n'est pas une guirlande.
+     ------------------------------------------------------------------ */
+  var guirlande = document.getElementById('guirlande');
+  var teintes = ['#26070A', '#efd9a4', '#3f8f5a', '#26070A', '#d9b977', '#2f7fb5'];
+  function poseLaGuirlande() {
+    var combien = Math.min(60, Math.floor(window.innerWidth / 22));
+    if (guirlande.childElementCount === combien) return;
+    guirlande.innerHTML = '';
+    for (var i = 0; i < combien; i++) {
+      var ampoule = document.createElement('i');
+      ampoule.style.background = teintes[i % teintes.length];
+      ampoule.style.color = teintes[i % teintes.length];
+      ampoule.style.animationDelay = (i * 0.12) + 's';
+      guirlande.appendChild(ampoule);
+    }
+  }
+  poseLaGuirlande();
+
+  /* ------------------------------------------------------------------
+     La neige, et la congère de « Tes questions ».
+
+     Trois choses à tenir ici.
+
+     1. LA VISIBILITÉ. Le canvas portait « mix-blend-mode: screen », qui
+        faisait le tri tout seul : éclatante sur le bordeaux, effacée sur
+        la crème. Le rendu était bon, le prix ne l'était pas (voir la
+        feuille de style, § 2). Le tri se fait maintenant ici, à la
+        couleur : on relève une fois où sont les sections crème, et un
+        flocon qui passe devant l'une d'elles prend un gris-bleu au lieu
+        du blanc. Du blanc sur #fdf6ee ne se verrait pas ; ce gris-bleu,
+        oui — c'est la couleur qu'a la neige vue contre un ciel pâle.
+
+     2. LE POIDS. Un flocon n'est plus un tracé (beginPath + arc + fill)
+        mais la recopie d'une petite image préparée une fois pour
+        toutes. À une centaine de flocons par image, l'écart se compte.
+
+     3. LA CONGÈRE. Elle se forme au PIED de « Tes questions ».
+        Sa hauteur est régulée — c'est le point délicat, il est détaillé
+        juste avant la fonction « regule ».
+
+     4. LA MESURE. Elle tombe partout, mais peu : une cinquantaine de
+        flocons sur un écran large. Un seul chiffre la commande,
+        DENSITE, plus bas.
+     ------------------------------------------------------------------ */
+  var toile = document.getElementById('neige');
+  var ctx = toile.getContext && toile.getContext('2d');
+  var flocons = [];
+  var anim = null;
+  var L = 0, H = 0, dpr = 1;
+
+  /* --- Les vignettes de flocon ------------------------------------
+     Deux teintes (sombre / clair) × quatre tailles. Un dégradé radial
+     qui s'éteint en bord donne un flocon doux plutôt qu'une pastille. */
+  var TEINTES = [[255, 252, 246], [122, 137, 170]];
+  var TAILLES = [1.8, 2.6, 3.6, 4.8];
+  // L'opacité est CUITE dans la vignette, une par plan. Changer
+  // « globalAlpha » entre deux recopies casse le regroupement que fait
+  // le navigateur : huit vignettes figées coûtent moins qu'une
+  // centaine de changements d'état par image.
+  var OPACITES = [.52, .7, .86, 1];
+  var vignettes = [];
+
+  function fabriqueLesVignettes() {
+    vignettes = [];
+    for (var t = 0; t < TEINTES.length; t++) {
+      var c = TEINTES[t];
+      var rgb = c[0] + ',' + c[1] + ',' + c[2];
+      var voile = t === 0 ? 1 : .82;   // un peu plus discret sur la crème
+      var ligne = [];
+      for (var k = 0; k < TAILLES.length; k++) {
+        var o = OPACITES[k] * voile;
+        // Le halo vaut un rayon et demi, pas deux : c'est de la surface
+        // à mélanger en moins à chaque image, pour un flocon aussi net.
+        var cote = Math.max(5, Math.ceil(TAILLES[k] * 3));
+        var v = document.createElement('canvas');
+        v.width = v.height = Math.ceil(cote * dpr);
+        var g = v.getContext('2d');
+        g.scale(dpr, dpr);
+        var m = cote / 2;
+        var deg = g.createRadialGradient(m, m, 0, m, m, m);
+        deg.addColorStop(0,   'rgba(' + rgb + ',' + o + ')');
+        deg.addColorStop(.52, 'rgba(' + rgb + ',' + (o * .95) + ')');
+        deg.addColorStop(.74, 'rgba(' + rgb + ',' + (o * .28) + ')');
+        deg.addColorStop(1,   'rgba(' + rgb + ',0)');
+        g.fillStyle = deg;
+        g.fillRect(0, 0, cote, cote);
+        ligne.push({ img: v, cote: cote });
+      }
+      vignettes.push(ligne);
+    }
+  }
+
+  /* --- Où sont les fonds clairs -----------------------------------
+     Relevé une seule fois, en coordonnées de document : la page ne
+     change pas de hauteur au défilement. Deux nombres par section. */
+  var bandesClaires = [];
+  // Deux blocs sombres sont posés AU MILIEU d'une section crème : la
+  // carte « Prochaine soirée » et la photo de « Pourquoi Lille in love ».
+  // Sans cette liste, les flocons y viraient au gris-bleu alors qu'ils
+  // passent devant du rouge foncé. Quatre nombres par îlot.
+  var ilotsSombres = [];
+  function releveLesBandes() {
+    bandesClaires = [];
+    var i, r, dy = window.scrollY;
+    var els = document.querySelectorAll('.section-creme');
+    for (i = 0; i < els.length; i++) {
+      r = els[i].getBoundingClientRect();
+      bandesClaires.push(r.top + dy, r.bottom + dy);
+    }
+    ilotsSombres = [];
+    var noirs = document.querySelectorAll('.carte-soiree, .histoire-img');
+    for (i = 0; i < noirs.length; i++) {
+      r = noirs[i].getBoundingClientRect();
+      ilotsSombres.push(r.left, r.right, r.top + dy, r.bottom + dy);
+    }
+  }
+
+  /* --- La congère -------------------------------------------------
+     Une rangée de colonnes de 13 px. Chaque flocon qui franchit
+     l'arête basse de la FAQ se dépose dans la sienne, et la crête est
+     redessinée en courbes : une congère n'a pas d'angles. */
+  // La congère se pose au pied de la section qui porte « data-congere ».
+  // C'est un attribut et non un identifiant : la page d'inscription n'a
+  // pas de FAQ, mais elle a bien une dernière section crème.
+  var faq = document.querySelector('[data-congere]') || document.getElementById('faq');
+  var LARG = 13, PLAFOND = 32;
+  var ligneDoc = Infinity;
+  var COLS = 0, tas = null, tampon = null, profil = null, avancement = 0;
+
+  /* L'arête d'accumulation est le BAS de « Tes questions », pas son haut :
+     la neige traverse la section sous les yeux et se dépose au pied, là
+     où le crème s'arrête et où le pied de page reprend. C'est aussi le
+     sens de la chute — on la suit du regard jusqu'à ce qu'elle se pose. */
+  function releveLaLigne() {
+    if (faq) ligneDoc = faq.getBoundingClientRect().bottom + window.scrollY;
+  }
+
+  function tailleLeTas() {
+    var ancien = tas;
+    // La largeur de référence est celle de la SECTION, pas de la fenêtre :
+    // c'est elle que la congère couvre désormais.
+    var large = faq ? faq.getBoundingClientRect().width : L;
+    COLS = Math.ceil(large / LARG) + 2;
+    tas = new Float32Array(COLS);
+    tampon = new Float32Array(COLS);
+    profil = new Float32Array(COLS);
+    for (var i = 0; i < COLS; i++) {
+      // Le profil visé : trois sinusoïdes qui ne retombent jamais en
+      // phase, donc un relief qui ne se répète pas à l'œil.
+      profil[i] = 16 + 7 * Math.sin(i * .11) + 4.2 * Math.sin(i * .29 + 1.1) + 2.2 * Math.sin(i * .67 + 2.3);
+      if (ancien && i < ancien.length) tas[i] = ancien[i];
+    }
+  }
+
+  /* La régulation de la hauteur, en quatre temps. Sans elle, la congère
+     ferait n'importe quoi : des pics là où les flocons tombent, et une
+     montée sans fin jusqu'à recouvrir le titre.
+
+       — Un LISSAGE entre colonnes voisines. Chaque colonne tend vers la
+         moyenne de ses deux voisines : un flocon posé ne laisse pas un
+         pic, il s'étale.
+       — Un PROFIL VISÉ, rejoint en un cinquième de seconde par le bas
+         et en une seconde par le haut. C'est lui qui fait se former la
+         congère sous les yeux à l'arrivée sur la section, au lieu de
+         la faire apparaître d'un bloc. Le rattrapage valait 1,8 % par
+         image dans les deux sens, soit près d'une seconde de retard :
+         la cible avait beau monter, le tas restait plat le temps que
+         la section traverse l'écran.
+       — Un TASSEMENT de 0,2 % par image. Ce que les flocons apportent,
+         le tassement le reprend : au lieu de monter jusqu'au plafond et
+         d'y rester collée, la congère trouve son équilibre autour de
+         90 % du profil, et chaque flocon qui se pose s'y voit encore.
+       — Un PLAFOND dur, en dernier recours. Rien ne dépasse PLAFOND. */
+  var crete = 0;
+  function regule() {
+    crete = 0;
+    for (var i = 0; i < COLS; i++) {
+      var g = tas[i > 0 ? i - 1 : 0];
+      var d = tas[i < COLS - 1 ? i + 1 : COLS - 1];
+      var v = tas[i];
+      v += ((g + d) * .5 - v) * .09;
+      var cible = profil[i] * avancement;
+      // Deux vitesses, et ce n'est pas un détail : la neige REMPLIT vite
+      // et se TASSE lentement. Un seul taux obligeait à choisir entre
+      // une congère qui se forme à temps et des flocons qui se voient
+      // encore une fois posés. Asymétrique, les deux tiennent.
+      v += (cible - v) * (v < cible ? .085 : .02);
+      v *= .998;
+      v = v > PLAFOND ? PLAFOND : (v < 0 ? 0 : v);
+      if (v > crete) crete = v;
+      tampon[i] = v;
+    }
+    var t = tas; tas = tampon; tampon = t;
+  }
+
+  /* La congère est peinte DANS SA SECTION, sur sa propre toile, et
+     seulement une image sur trois : sa crête bouge lentement, la
+     repeindre à chaque image revenait à tracer 110 courbes pour rien.
+
+     Et comme elle fait partie de la section, il n'y a plus rien à poser
+     ni à positionner image par image — elle suit le contenu toute
+     seule, rebond de fin de page compris. */
+  var congere = document.querySelector('.congere-toile');
+  var ctxC = congere && congere.getContext ? congere.getContext('2d') : null;
+  var HC = 0, ARETE = 0, ageC = 99;
+
+  function prepareLaCongere() {
+    if (!ctxC) return;
+    HC = PLAFOND + 10;
+    ARETE = PLAFOND + 2;          // l'arête, dans le repère de la toile
+    var large = faq ? faq.getBoundingClientRect().width : L;
+    congere.width = Math.max(1, Math.floor(large * dpr));
+    congere.height = Math.floor(HC * dpr);
+    congere.style.height = HC + 'px';
+    // Le débord sous l'arête : la base de la congère mord d'un pixel sur
+    // ce qui suit, c'est ce qui la pose au lieu de la faire flotter.
+    congere.style.bottom = -(HC - ARETE) + 'px';
+    ctxC.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ageC = 99;
+  }
+
+  function peintLaCongere() {
+    if (!ctxC || !COLS) return;
+    var g = ctxC, y = ARETE, L = congere.width / dpr;
+    g.clearRect(0, 0, L, HC);
+
+    /* Le fond a changé de côté. La congère se forme maintenant au bas de
+       la section : son CORPS est sur le crème — donc blanc sur pâle, très
+       peu de contraste — et c'est le pied de page sombre qui passe juste
+       en dessous. Elle se lit donc par son relief et non par sa masse :
+
+         — une ombre portée SOUS la crête, à l'intérieur de la congère,
+           pour que le creux se creuse ;
+         — un liseré froid sur l'arête, qui la détache du crème ;
+         — un socle blanc franc en bas, net contre le sombre du pied. */
+    var crc = Math.max(crete, 6);
+    var deg = g.createLinearGradient(0, y - crc, 0, y + 1);
+    deg.addColorStop(0,    'rgba(244,248,255,.99)');   // l'arête, un peu froide
+    deg.addColorStop(.22,  'rgba(255,255,255,.99)');
+    deg.addColorStop(.78,  'rgba(252,253,255,.99)');
+    deg.addColorStop(1,    'rgba(255,255,255,1)');     // le socle, net sur le sombre
+    g.beginPath();
+    g.moveTo(-8, y + 1);
+    g.lineTo(-8, y - tas[0]);
+    for (var i = 0; i < COLS - 1; i++) {
+      var x0 = i * LARG, y0 = y - tas[i];
+      var x1 = x0 + LARG, y1 = y - tas[i + 1];
+      g.quadraticCurveTo(x0, y0, (x0 + x1) * .5, (y0 + y1) * .5);
+    }
+    g.lineTo(L + 8, y - tas[COLS - 1]);
+    g.lineTo(L + 8, y + 1);
+    g.closePath();
+    g.fillStyle = deg;
+    g.fill();
+
+    /* Le relief de la crête, en deux traits suivant la même courbe et
+       tous deux découpés par le remplissage (« source-atop ») : ils
+       restent donc strictement À L'INTÉRIEUR de la congère. Posés
+       par-dessus, ils déborderaient d'un demi-pixel sur le crème et
+       feraient un cheveu gris au-dessus de la neige.
+
+         — un trait ÉPAIS et très pâle : sa moitié haute est découpée,
+           sa moitié basse ombre le dessous de la crête. C'est ce qui
+           donne du volume à une masse blanche posée sur du pâle ;
+         — un trait FIN et plus franc : l'arête elle-même, qui la
+           détache du crème. */
+    g.save();
+    g.globalCompositeOperation = 'source-atop';
+    for (var pas = 0; pas < 2; pas++) {
+      g.strokeStyle = pas ? 'rgba(150,169,205,.52)' : 'rgba(150,169,205,.2)';
+      g.lineWidth   = pas ? 2.2 : 15;
+      g.beginPath();
+      g.moveTo(-8, y - tas[0]);
+      for (var j = 0; j < COLS - 1; j++) {
+        var a0 = j * LARG, b0 = y - tas[j];
+        var a1 = a0 + LARG, b1 = y - tas[j + 1];
+        g.quadraticCurveTo(a0, b0, (a0 + a1) * .5, (b0 + b1) * .5);
+      }
+      g.lineTo(L + 8, y - tas[COLS - 1]);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  /* --- La neige ----------------------------------------------------
+     Elle tombe sur toute la page, en continu : on la voit en défilant,
+     d'un bout à l'autre. Mais légèrement — une cinquantaine de flocons
+     sur un écran large, contre cent soixante dans la première version,
+     qui étouffait le site. Un seul chiffre commande ça : DENSITE.
+
+     TOUS les flocons se déposent sur la congère, et AUCUN ne passe
+     en dessous : le pied de page reste vierge. C'est volontaire — la
+     chute se termine quelque part, et ce quelque part est la congère.
+     Un flocon qui continuait dans le pied de page donnait l'impression
+     que rien ne se posait.
+
+     Le partage deux tiers / un tiers de la version précédente n'a plus
+     de raison d'être : il existait quand l'arête était en HAUT de la
+     section, où elle aspirait toute la neige et laissait « Vos
+     questions » vide. Au pied de la section, tout ce qui est au-dessus
+     de la ligne reçoit déjà de la neige.                              */
+  var DENSITE = 26;   // un flocon par 26 px de large — plus grand = moins de neige
+  var REARME  = 1.6;  // écrans au-dessus desquels la congère se reforme
+  var dernier = 0;
+
+  function semeLesFlocons() {
+    var combien = Math.round(Math.min(90, Math.max(22, L / DENSITE)));
+    flocons = [];
+    for (var i = 0; i < combien; i++) {
+      var plan = Math.random();                 // 0 = loin, 1 = près
+      var t = Math.min(TAILLES.length - 1, Math.floor(plan * TAILLES.length));
+      flocons.push({
+        plan: plan, t: t, r: TAILLES[t],
+        x: Math.random() * L,
+        y: Math.random() * H,
+        vy: .55 + plan * 1.5,
+        vx: (Math.random() - .5) * .45,
+        phase: Math.random() * Math.PI * 2,
+        amp: .3 + Math.random() * .9
+      });
+    }
+    // Rangés du plus lointain au plus proche : l'ordre du tableau est
+    // l'ordre de dessin. La congère, elle, est posée après tout le monde.
+    flocons.sort(function (a, b) { return a.plan - b.plan; });
+  }
+
+  function dessine(t) {
+    // Le mouvement est rapporté au temps écoulé, pas au nombre d'images :
+    // sur un écran à 120 Hz, la neige tombait deux fois plus vite que sur
+    // un écran à 60.
+    var k = dernier ? Math.min(3, (t - dernier) / 16.667) : 1;
+    dernier = t;
+
+    var dy = window.scrollY;
+    /* L'arête est mesurée À CHAQUE IMAGE, sur l'élément lui-même. Un
+       repère mis en cache se périme dès que la page change de hauteur
+       sous nos pieds : le carrousel qui change de volet, une réponse qui
+       se plie, l'iframe du formulaire qui grandit. Arrivé en bas de page,
+       le navigateur recadre alors le défilement — et la congère sautait
+       d'une trentaine de pixels le temps d'une image, donc dans le pied
+       de page. Mesuré : une image sur quarante. Une lecture de rect par
+       image coûte beaucoup moins cher que ce défaut-là, et elle est faite
+       en début d'image, avant toute écriture de style. */
+    var ligne = faq ? faq.getBoundingClientRect().bottom : (ligneDoc - dy);
+    var i, j;
+    ctx.clearRect(0, 0, L, H);
+
+    // Les bandes claires ramenées à l'écran. Deux au plus y tiennent.
+    var claires = [];
+    for (j = 0; j < bandesClaires.length; j += 2) {
+      var a = bandesClaires[j] - dy, b = bandesClaires[j + 1] - dy;
+      if (b > -24 && a < H + 24) claires.push(a, b);
+    }
+
+    if (ligne > H * (1 + REARME)) {
+      // Remonté bien au-dessus de la section : la congère se défait, et
+      // redescendre la fera se former à nouveau sous les yeux.
+      if (avancement) {
+        avancement = 0; crete = 0; ageC = 99;
+        for (i = 0; i < COLS; i++) tas[i] = 0;
+      }
+    } else if (ligne < H) {
+      /* DEUX MOTEURS, et on garde le plus avancé.
+
+         La GÉOMÉTRIE d'abord : 0 quand l'arête entre par le bas de
+         l'écran, 1 quand elle atteint le tiers haut. Elle ne regarde
+         pas l'horloge — c'est tout le correctif. Pilotée au temps
+         seul, la congère mettait 1,3 s à se former et ne commençait
+         qu'une fois l'arête déjà aux quatre cinquièmes de la montée :
+         à vitesse de lecture normale la section passait AVANT, et on
+         arrivait sur « Tes questions » sans un gramme de neige.
+         Mesuré : 0 px d'épaisseur sur toute la traversée, sauf à
+         s'arrêter pour attendre.
+
+         Le TEMPS ensuite : si on s'immobilise à mi-écran, elle finit
+         de monter sous les yeux au lieu de rester à moitié faite. */
+      var vise = (H - ligne) / (H * .5);
+      if (vise > 1) vise = 1; else if (vise < 0) vise = 0;
+      var pousse = avancement + k / 60;
+      avancement = Math.min(1, vise > pousse ? vise : pousse);
+    }
+
+    // On ne dépose que si l'arête est à l'écran : ailleurs, la neige
+    // traverse, sinon elle disparaîtrait sur une ligne invisible.
+    var attrape = ligne > -40 && ligne < H + 40;
+
+    for (i = 0; i < flocons.length; i++) {
+      var f = flocons[i];
+      var avant = f.y;
+      f.phase += .014 * k;
+      f.y += f.vy * k;
+      f.x += (f.vx + Math.sin(f.phase) * f.amp * .4) * k;
+
+      // Un flocon déposé ou sorti par le bas revient par le haut, à une
+      // abscisse neuve : la neige ne se répète jamais tout à fait.
+      if (attrape && avant < ligne && f.y >= ligne) {
+        var c = (f.x / LARG) | 0;
+        if (c >= 0 && c < COLS) tas[c] += 2.2 + f.r;
+        f.y = -12; f.x = Math.random() * L;
+        continue;
+      }
+      if (f.y - 12 > H) { f.y = -12; f.x = Math.random() * L; }
+      if (f.x > L + 10) f.x = -10;
+      else if (f.x < -10) f.x = L + 10;
+
+      /* Rien ne se dessine sous la ligne de dépôt. C'est la garde qui
+         tient la promesse : une fois descendu dans le pied de page,
+         l'arête est au-dessus de l'écran, donc tout l'écran est « sous
+         la ligne » — et il n'y tombe pas un flocon.
+
+         La marge de 8 px est le demi-côté de la plus grande vignette :
+         sans elle, un flocon centré juste au-dessus de la ligne laissait
+         passer sa moitié basse en dessous. Mesuré : 21 px peints dans le
+         pied de page, invisibles à l'œil mais pas nuls. Il est de toute
+         façon caché par la congère, qui fait seize pixels de haut. */
+      if (f.y + 8 >= ligne) continue;
+
+      var clair = 0;
+      for (j = 0; j < claires.length; j += 2) {
+        if (f.y >= claires[j] && f.y < claires[j + 1]) { clair = 1; break; }
+      }
+      if (clair) {
+        for (j = 0; j < ilotsSombres.length; j += 4) {
+          if (f.x >= ilotsSombres[j] && f.x < ilotsSombres[j + 1] &&
+              f.y >= ilotsSombres[j + 2] - dy && f.y < ilotsSombres[j + 3] - dy) { clair = 0; break; }
+        }
+      }
+      var v = vignettes[clair][f.t];
+      ctx.drawImage(v.img, f.x - v.cote * .5, f.y - v.cote * .5, v.cote, v.cote);
+    }
+    /* La congère : on ne la POSE plus, elle est chez elle. On se
+       contente de la faire vivre tant que sa section est en vue — au
+       large, ni calcul ni repeinte, et sa dernière image reste juste
+       puisqu'elle voyage avec le contenu. */
+    if (ligne > -240 && ligne < H + 240) {
+      regule();
+      if (++ageC >= 3) { ageC = 0; peintLaCongere(); }
+    }
+
+    anim = requestAnimationFrame(dessine);
+  }
+
+  function dimensionne() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    L = window.innerWidth;
+    H = window.innerHeight;
+    toile.width = Math.floor(L * dpr);
+    toile.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fabriqueLesVignettes();
+    tailleLeTas();
+    prepareLaCongere();
+    releveLesBandes();
+    releveLaLigne();
+  }
+
+  function relanceLaNeige() {
+    if (anim) cancelAnimationFrame(anim);
+    dernier = 0;
+    anim = requestAnimationFrame(dessine);
+  }
+
+  function demarreLaNeige() {
+    if (!ctx) return;
+    dimensionne();
+    if (calme) {
+      // Mouvement réduit : la congère reste, puisqu'elle ne bouge pas.
+      // Ce sont les flocons qui tombent qu'on retire. Elle est posée
+      // d'emblée à son profil — et comme elle vit dans sa section, il n'y
+      // a plus rien à redessiner au défilement.
+      avancement = 1;
+      for (var i = 0; i < COLS; i++) tas[i] = profil[i];
+      peintLaCongere();
+      return;
+    }
+    semeLesFlocons();
+    relanceLaNeige();
+  }
+
+  // Onglet en arrière-plan : on arrête tout. Une animation invisible qui
+  // tourne, c'est de la batterie prise à quelqu'un qui fait autre chose.
+  document.addEventListener('visibilitychange', function () {
+    if (!ctx || calme) return;
+    if (document.hidden) { if (anim) { cancelAnimationFrame(anim); anim = null; } }
+    else relanceLaNeige();
+  });
+
+  var attente = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(attente);
+    attente = setTimeout(function () {
+      poseLaGuirlande();
+      if (!ctx) return;
+      dimensionne();
+      if (calme) { for (var i = 0; i < COLS; i++) tas[i] = profil[i]; peintLaCongere(); return; }
+      semeLesFlocons();
+      relanceLaNeige();
+    }, 180);
+  });
+
+  /* La congère se forme au PIED d'une section : tout ce qui change la
+     hauteur du document déplace son arête. Le pli d'une réponse, mais
+     aussi — sur la page d'inscription — l'iframe du formulaire, qui
+     grandit et rétrécit d'une étape à l'autre, ou une fonte qui arrive
+     en retard. Plutôt que de guetter chacun de ces événements, on guette
+     la seule chose qui compte : la hauteur du document. */
+  var dernierH = 0;
+  function reprendLesReperes() {
+    var h = document.documentElement.scrollHeight;
+    if (h === dernierH) return;
+    dernierH = h;
+    releveLaLigne();
+    releveLesBandes();
+  }
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(reprendLesReperes).observe(document.body);
+  }
+  // Le repli pour les navigateurs sans ResizeObserver : l'accordéon est
+  // le seul cas qui s'y produise, et il est déclenché par un clic.
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.q')) setTimeout(function () {
+      releveLaLigne(); releveLesBandes();
+    }, 420);
+  });
+
+  demarreLaNeige();
+})();
+</script>
+
+</body>
+</html>

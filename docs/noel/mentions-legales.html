@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mentions légales — Lille in Love</title>
+<meta name="description" content="Mentions légales de Lille in Love : éditeur, hébergement, propriété intellectuelle, données personnelles." />
+<meta name="theme-color" content="#26070A" />
+
+<!-- Le favicon du site : le cœur deux tons, repris tel quel de in-love.fr.
+     Les quatre tailles sont celles que WordPress y déclare — 32 pour
+     l'onglet, 192 pour Android, 180 pour l'écran d'accueil iOS, 270 pour
+     la tuile Windows. Chemins relatifs : ils suivent le dossier. -->
+<link rel="icon" href="images/favicon-32x32.png" sizes="32x32" />
+<link rel="icon" href="images/favicon-192x192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="images/favicon-180x180.png" />
+<meta name="msapplication-TileImage" content="images/favicon-270x270.png" />
+<meta name="robots" content="noindex, follow" />
+<!-- =====================================================================
+     LILLE IN LOVE — Mentions légales, version de Noël
+     Page autonome, comme index.html : aucune dépendance, aucun build.
+
+     LE TEXTE est celui de in-love.fr/mentions-legales/, repris MOT POUR MOT.
+     Seuls les liens internes ont été réécrits pour rester dans cette
+     version HTML du site. Rien d'autre n'a été touché : sur une page
+     légale, une reformulation est une modification de fond.
+
+     LA BASE (jetons, boutons, en-tête, pied de page) est recopiée
+     d'index.html au caractère près. Une couleur changée là-bas doit
+     l'être ici aussi — voir LISEZ-MOI.md, section 6.
+     ===================================================================== -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Great+Vibes&display=swap" rel="stylesheet" />
+
+<style>
+/* ==================================================================
+   1. Jetons
+   ================================================================== */
+:root {
+  /* --- Les images. Le seul endroit à modifier. --- */
+  --img-hero:     url('images/soiree-boules.jpg');
+  --img-concept:  url('images/concept-sapin.jpg');
+  --img-histoire: url('images/soiree-partagee.webp');
+  --img-soiree:   url('images/hero-noel.jpg');
+
+  /* --- Rouges --- */
+  --nuit:        #26070A;  /* le fond le plus sombre, celui du héros   */
+  --bordeaux:    #26070A;  /* les grandes sections sombres             */
+  --bordeaux-2:  #26070A;  /* les cartes posées dessus                 */
+  --bordeaux-3:  #26070A;  /* le survol de ces cartes                  */
+  /* Une seule teinte bordeaux pour tous les éléments rouges. */
+  --rouge:       #26070A;  /* boutons, pastilles, icônes « + »         */
+  --rouge-clair: #26070A;  /* leur survol                             */
+  --rouge-profond:#26070A;  /* les titres de section, un cran en dessous */
+
+  /* --- Crème --- */
+  --creme:       #fdf6ee;
+  --creme-2:     #f8ece0;
+
+  /* --- Or --- */
+  --or:          #d9b977;
+  --or-clair:    #efd9a4;
+  --or-sombre:   #a8863f;
+
+  --blanc:       #ffffff;
+  /* Les textes posés sur le bordeaux : du blanc franc pour les titres,
+     un blanc tiédi et transparent pour le reste — le blanc pur en petit
+     corps sur fond rouge vibre et fatigue. */
+  --sur-sombre:        rgba(255, 248, 243, 0.92);
+  --sur-sombre-faible: rgba(255, 248, 243, 0.76);
+
+  /* --- Les familles : celles de la maquette -----------------------------
+     Deux familles et une script, comme la maquette. Le site d'in-love.fr
+     en fait tourner cinq (DM Serif Text, Diphylleia, Bricolage, Epilogue,
+     Poppins) — on lui emprunte ses tailles, pas ses fontes. --- */
+  --f-serif:   'Cormorant Garamond', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --f-sans:    'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* GREAT VIBES REMPLACE PINYON SCRIPT. Le « S » capital de Pinyon
+     descend sous la ligne de base et se lit comme un « f » : « Soirée »
+     y devenait « foirée ». Ce n'est pas une affaire de goût, c'est une
+     ambiguïté de lecture sur le premier mot de la page. Great Vibes a un
+     S rond et fermé, et garde la même écriture à la main. */
+  --f-script:  'Great Vibes', 'Snell Roundhand', cursive;
+
+  /* --- L'échelle typographique, relevée au pixel sur in-love.fr --------
+     Mesurée aux trois largeurs du site (1440 / 768 / 390) sur les éléments
+     rendus, pas lue dans une feuille de style : Elementor pose beaucoup
+     de tailles en ligne, widget par widget, et la feuille ment.
+     Les paliers sont ceux d'Elementor : les paragraphes de fond
+     descendent dès 1024 px, tout le reste bascule à 767 px.
+
+     Les TAILLES viennent du site. Les APPROCHES, non : le site serre ses
+     grands titres jusqu'à -5px, une valeur taillée pour DM Serif Text, qui
+     est large et au dessin lâche. Reportée sur Cormorant Garamond, qui est
+     étroite et déjà serrée, elle fait littéralement se toucher les lettres
+     — vérifié à l'écran. Une approche n'est jamais transposable d'une
+     fonte à l'autre : elle appartient au dessin, pas à la taille. Seules
+     les approches des éléments restés en Bricolage, la fonte que le site
+     emploie lui aussi, sont reprises telles quelles (question de FAQ). --- */
+  /* --- Le cran au-dessus du site -------------------------------------
+     Cormorant Garamond a une hauteur d'x basse : à taille égale, elle
+     paraît plus petite que la DM Serif Text du site. Les titres sont donc
+     agrandis d'un facteur unique, et les tailles du site restent lisibles
+     à côté — mettre ce facteur à 1 les y ramène exactement.
+     Un seul chiffre à bouger pour les régler tous. --- */
+  --echelle-titres: 1.22;
+
+  --t-hero:       calc(55px * var(--echelle-titres));  --lh-hero: 1.05;      --ls-hero: -.012em;
+  --t-faq-titre:  calc(44px * var(--echelle-titres));  --lh-faq-titre: 1.1;  --ls-faq-titre: -.01em;
+  /* Les interlignes passent en sans unité : fixés en px, ils ne suivraient
+     pas l'agrandissement et les lignes finiraient par se chevaucher. */
+  --t-soiree:     calc(36px * var(--echelle-titres));  --lh-soiree: 1.2;
+  --t-histoire:   calc(30px * var(--echelle-titres));  --lh-histoire: 1.27;  --ls-histoire: normal;
+  --t-section:    calc(29px * var(--echelle-titres));  --lh-section: 1.15;   --ls-section: normal;
+  /* Le logo garde la taille du site : la barre de navigation n'a pas de
+     place à donner. */
+  --t-logo:       27px;  --ls-logo: .01em;
+  --t-logo-pied:  24px;  --lh-logo-pied: 30px;  --ls-logo-pied: .01em;
+  /* Les titres de cartes montent moins : à quatre de front, ils doivent
+     tenir sans couper les mots. */
+  --t-carte:      24px;  --ls-carte: normal;
+  --t-pastille:   21px;
+  --t-pied-titre: 20px;  --lh-pied-titre: 30px;
+  --t-etape:    19.2px;  --lh-etape: 26.88px;
+  --t-question:   18px;  --ls-question: -0.7px;
+  --t-accroche:   17px;  --lh-accroche: 25.5px;
+  --t-menu:       16px;  --lh-menu: 24px;
+  --t-surtitre:   16px;
+  --t-numero:     16px;  --lh-numero: 24px;
+  --t-insta:      16px;
+  --t-btn:        15px;
+  --t-btn-nav:    15px;
+  --t-petit:      15px;  --lh-petit: 22.5px;
+  --t-pied-lien:  15px;  --lh-pied-lien: 24px;
+  --t-etiquette:  12px;
+  --t-copy:       14px;  --lh-copy: 26px;
+
+  /* Le site n'a qu'un libellé en capitales espacées, « ❆ Le déroulé » :
+     2,128px sur 15,2px, soit 0,14em. Les intertitres dorés de cette page
+     reprennent cette approche-là plutôt que plusieurs valeurs inventées —
+     une page n'a besoin que d'une façon d'espacer ses capitales. Et une
+     valeur en em, elle, se transpose d'une fonte à l'autre. */
+  --ls-capitales: .14em;
+
+  --page: 1180px;        /* la largeur utile, reprise de la maquette */
+  --r:    14px;
+  --r-lg: 22px;
+
+  --ombre:       0 10px 30px -12px rgba(38,7,10, 0.45);
+  --ombre-forte: 0 24px 60px -20px rgba(38,7,10, 0.6);
+}
+
+/* Palier tablette : sur le site, seuls les paragraphes du déroulé bougent
+   ici — les titres tiennent leur taille jusqu'à 767 px. */
+@media (max-width: 1024px) {
+  :root { --t-etape: 16.8px; --lh-etape: 23.52px; }
+}
+
+/* Palier mobile. */
+@media (max-width: 767px) {
+  :root {
+    --t-hero:       calc(30px * var(--echelle-titres));
+    --t-faq-titre:  calc(30px * var(--echelle-titres));
+    /* Le site descend l'interligne à 15.3px pour 17px de corps, soit 0.9 :
+       sur son titre d'une seule ligne ça passe, sur deux lignes les
+       jambages se chevaucheraient. On garde sa taille, pas son interligne. */
+    --t-soiree:     calc(17px * var(--echelle-titres));  --lh-soiree: 1.15;
+    --t-histoire:   calc(22px * var(--echelle-titres));  --lh-histoire: 1.3;
+    --t-section:    calc(20px * var(--echelle-titres));
+    --t-carte:      19px;
+    --t-pastille:   15px;
+    --t-pied-titre: 17px;
+    --t-accroche:   14px;  --lh-accroche: 21px;
+    --t-surtitre:   12px;
+    --t-numero:   14.4px;  --lh-numero: 21.6px;
+    --t-insta:      14px;
+    --t-btn-nav:    13px;
+    --t-pied-lien:  13px;  --lh-pied-lien: 20px;
+    --t-copy:       12px;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+
+  /* LE REBOND DE FIN DE PAGE. Arrivé en bas, un geste de plus décolle la
+     page et découvre le fond du navigateur ; elle se remet en place en
+     la relâchant. Ce n'est pas un défaut de la page, c'est le rebond
+     élastique du système — mais il décroche la congère, qui est peinte
+     sur un calque FIXE : le document bouge, elle non.
+
+     « overscroll-behavior-y: none » le coupe. Effet de bord à connaître :
+     il désactive aussi le « tirer pour rafraîchir » d'Android. Sur une
+     page qui ne se recharge jamais, c'est sans conséquence. */
+  overscroll-behavior-y: none;
+
+  /* Et la ceinture, pour les navigateurs qui l'ignorent encore : en
+     donnant son fond à « html », le vide éventuel prend la couleur du
+     pied de page au lieu de celle du corps. Les deux extrémités de la
+     page étant sombres, on ne voit plus rien dépasser. */
+  background: var(--bordeaux);
+}
+
+body {
+  margin: 0;
+  font-family: var(--f-sans);
+  background: var(--creme);
+  color: var(--nuit);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+img { max-width: 100%; display: block; }
+
+a { color: inherit; }
+
+/* Un anneau de focus visible partout, y compris sur le bordeaux. */
+:focus-visible {
+  outline: 2px solid var(--or-clair);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.page {
+  width: 100%;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Le lien d'évitement : premier au clavier, invisible à la souris. */
+.evitement {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--blanc);
+  color: var(--nuit);
+  padding: 12px 20px;
+  border-radius: 0 0 10px 0;
+  z-index: 200;
+  font-size: 14px;
+}
+.evitement:focus { left: 0; }
+
+/* ==================================================================
+   3. Boutons
+   ================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-family: var(--f-sans);
+  font-size: var(--t-btn);
+  font-weight: 500;
+  letter-spacing: normal;   /* comme les boutons du site */
+  line-height: 1;
+  padding: 16px 32px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: transform .25s cubic-bezier(.2,.8,.3,1), box-shadow .25s, background-color .25s, color .25s, border-color .25s;
+}
+
+/* Le reflet qui traverse le bouton au survol. */
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+  transform: skewX(-18deg);
+  transition: left .65s cubic-bezier(.2,.8,.3,1);
+}
+.btn:hover::after { left: 130%; }
+
+.btn:hover  { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+
+.btn-blanc {
+  background: var(--blanc);
+  color: var(--rouge-profond);
+  box-shadow: 0 6px 20px -8px rgba(0,0,0,.5);
+}
+.btn-blanc:hover { box-shadow: 0 12px 28px -10px rgba(0,0,0,.55); }
+
+.btn-rouge {
+  background: var(--rouge);
+  color: var(--blanc);
+  box-shadow: 0 8px 22px -10px rgba(38,7,10,.85);
+}
+.btn-rouge:hover { background: var(--rouge-clair); box-shadow: 0 14px 30px -12px rgba(38,7,10,.95); }
+
+.btn-fantome {
+  background: rgba(255,255,255,.06);
+  color: var(--blanc);
+  border-color: rgba(255,255,255,.35);
+}
+.btn-fantome:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.6); }
+
+.btn-sm { padding: 12px 24px; font-size: var(--t-btn-nav); }
+
+/* ==================================================================
+   4. En-tête
+   ================================================================== */
+.entete {
+  background: #26070A;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 18px 0;
+  transition: background-color .35s, padding .35s, box-shadow .35s;
+}
+/* Fond bordeaux opaque, avant et après défilement. */
+.entete[data-colle] {
+  background: #26070A;
+  padding: 11px 0;
+  box-shadow: 0 1px 0 rgba(217,185,119,.16);
+}
+/* Trois colonnes, pas trois blocs poussés aux extrémités : le logo tient
+   la gauche, le bouton la droite, et les deux colonnes extérieures font
+   la même largeur. C'est ce qui met les liens au MILIEU DE LA BARRE, et
+   non au milieu de la place qui reste une fois le logo posé. */
+.entete .page {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 20px;
+}
+.entete .logo { justify-self: start; }
+/* « display: contents » fait disparaître l'enveloppe de la grille : ses
+   deux enfants deviennent eux-mêmes les colonnes 2 et 3. Elle ne sert
+   qu'en dessous de 900px, où elle redevient le panneau déroulant. */
+.nav { display: contents; }
+.entete .menu { justify-self: center; }
+.nav-cta { justify-self: end; }
+
+/* Le site pose son logo en Bricolage 600 ; la maquette le veut en serif
+   italique. On garde l'italique de la maquette et la taille du site. */
+.logo {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: var(--t-logo);
+  font-weight: 600;
+  color: var(--blanc);
+  text-decoration: none;
+  letter-spacing: var(--ls-logo);
+  white-space: nowrap;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* « :not(.btn) » n'est pas une précaution de style : sans lui, cette règle
+   l'emporte sur .btn-blanc — plus spécifique qu'une classe seule — et le
+   bouton du menu se retrouve en blanc sur blanc, illisible. Son ::after
+   remplaçait de même le reflet du bouton par un soulignement. */
+.menu a:not(.btn) {
+  font-family: var(--f-sans);
+  font-size: var(--t-menu);
+  line-height: var(--lh-menu);
+  font-weight: 400;
+  color: rgba(255,255,255,.93);
+  text-decoration: none;
+  position: relative;
+  padding: 4px 0;
+  transition: color .25s;
+}
+/* Le trait qui se déploie sous le lien au survol. */
+.menu a:not(.btn)::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--or);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .3s cubic-bezier(.2,.8,.3,1);
+}
+.menu a:not(.btn):hover { color: var(--blanc); }
+.menu a:not(.btn):hover::after { transform: scaleX(1); transform-origin: left; }
+
+.burger {
+  display: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 8px;
+  width: 42px;
+  height: 38px;
+}
+.burger span {
+  display: block;
+  height: 1.5px;
+  background: var(--blanc);
+  margin: 5px 0;
+  border-radius: 2px;
+  transition: transform .3s, opacity .25s;
+}
+.burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+/* ==================================================================
+   11. La FAQ
+   ================================================================== */
+.faq { max-width: 680px; margin: 0 auto 40px; display: flex; flex-direction: column; gap: 12px; }
+.q {
+  background: var(--blanc);
+  border: 1px solid #efe2d4;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: box-shadow .3s, border-color .3s;
+}
+.q[data-ouvert] { box-shadow: 0 10px 28px -16px rgba(38,7,10,.4); border-color: #e6cfc0; }
+
+.q > button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: none;
+  border: 0;
+  padding: 20px 18px 20px 24px;
+  text-align: left;
+  font-family: var(--f-sans);
+  font-size: var(--t-question);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: var(--ls-question);
+  color: var(--nuit);
+  cursor: pointer;
+}
+.q .plus {
+  flex: 0 0 auto;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--rouge);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  line-height: 1;
+  transition: transform .35s cubic-bezier(.2,.8,.3,1), background-color .3s;
+}
+.q[data-ouvert] .plus { transform: rotate(135deg); background: var(--rouge-profond); }
+
+/* Le repli animé : 0fr → 1fr, sans hauteur à calculer en JavaScript. */
+.q .reponse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .4s cubic-bezier(.2,.8,.3,1);
+}
+.q[data-ouvert] .reponse { grid-template-rows: 1fr; }
+.q .reponse > div { overflow: hidden; }
+.q .reponse p {
+  margin: 0;
+  padding: 0 24px 22px;
+  font-family: var(--f-sans);
+  font-size: var(--t-petit);
+  line-height: var(--lh-petit);
+  color: #6b4f4a;
+}
+
+/* ==================================================================
+   12. Le pied de page
+   ================================================================== */
+.pied {
+  position: relative;
+  background: var(--bordeaux);
+  color: var(--blanc);
+  padding: 64px 0 28px;
+}
+
+/* La guirlande : des ampoules qui s'allument l'une après l'autre. */
+.guirlande {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  /* Pas d'overflow caché : les ampoules débordent de la ligne, c'est le
+     principe d'une guirlande. Un rognage les faisait disparaître. */
+  border-top: 1px solid rgba(239,217,164,.18);
+}
+.guirlande i {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  animation: ampoule 2.4s ease-in-out infinite;
+}
+@keyframes ampoule {
+  0%, 100% { opacity: .3; filter: none; }
+  50%      { opacity: 1;  filter: drop-shadow(0 0 7px currentColor); }
+}
+
+.pied-grille {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 40px;
+  padding-bottom: 36px;
+}
+.pied .logo {
+  font-size: var(--t-logo-pied);
+  line-height: var(--lh-logo-pied);
+  letter-spacing: var(--ls-logo-pied);
+  display: inline-block;
+  margin-bottom: 8px;
+}
+.pied-grille p,
+.pied-grille a {
+  font-family: var(--f-sans);
+  font-size: var(--t-pied-lien);
+  line-height: var(--lh-pied-lien);
+  color: var(--sur-sombre-faible);
+}
+.pied-grille p { margin: 0 0 8px; }
+/* « Liens utiles » / « Contact » : taille du site (20px / 17px), capitales
+   dorées de la maquette, et l'approche des capitales de la page.
+   Pour revenir exactement au site — bas de casse, approche normale —
+   il suffit de retirer les deux lignes marquées ci-dessous. */
+.pied h4 {
+  font-family: var(--f-sans);
+  font-size: var(--t-pied-titre);
+  line-height: var(--lh-pied-titre);
+  letter-spacing: var(--ls-capitales);   /* ← retirer pour coller au site */
+  text-transform: uppercase;             /* ← retirer pour coller au site */
+  color: var(--or);
+  margin: 0 0 14px;
+  font-weight: 600;
+}
+.pied ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+/* Le bloc contact du site est au même corps que les liens, en 500. */
+.pied ul span {
+  font-family: var(--f-sans);
+  font-size: var(--t-pied-lien);
+  line-height: var(--lh-pied-lien);
+  font-weight: 500;
+  color: var(--sur-sombre-faible);
+}
+.pied ul a { text-decoration: none; transition: color .25s, padding-left .25s; }
+.pied ul a:hover { color: var(--or-clair); padding-left: 4px; }
+
+.insta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  margin-top: 4px;
+  font-size: var(--t-insta);
+  font-weight: 500;
+  transition: color .25s;
+}
+.insta:hover { color: var(--or-clair); }
+
+.pied-bas {
+  border-top: 1px solid rgba(239,217,164,.12);
+  padding-top: 22px;
+  font-family: var(--f-sans);
+  font-size: var(--t-copy);
+  line-height: var(--lh-copy);
+  color: rgba(255,248,243,.6);
+}
+
+
+/* ==================================================================
+   16. Les pages de texte
+   Mentions, règlement, confidentialité, CGV, FAQ, remerciement.
+   Elles partagent la base d'index.html — jetons, boutons, en-tête,
+   pied — et rien d'autre : ni neige, ni décorations, ni carrousel.
+   Ce sont des pages qu'on vient LIRE, et le décor y serait du bruit.
+   ================================================================== */
+
+/* Le bandeau : une bande sombre, courte, juste de quoi poser le titre. */
+.bandeau {
+  position: relative;
+  background: var(--nuit);
+  color: var(--blanc);
+  padding: 136px 0 56px;
+  text-align: center;
+  overflow: hidden;
+}
+/* Le même grain d'étoiles que les sections sombres de l'accueil. */
+.bandeau::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 28%, rgba(255,235,200,.5), transparent),
+    radial-gradient(1.5px 1.5px at 78% 22%, rgba(255,235,200,.38), transparent),
+    radial-gradient(1.5px 1.5px at 33% 72%, rgba(255,235,200,.42), transparent),
+    radial-gradient(1.5px 1.5px at 88% 64%, rgba(255,235,200,.32), transparent),
+    radial-gradient(1.5px 1.5px at 58% 44%, rgba(255,235,200,.3), transparent);
+  pointer-events: none;
+}
+.bandeau > * { position: relative; z-index: 1; }
+.bandeau .sur {
+  font-family: var(--f-sans);
+  font-size: var(--t-surtitre);
+  line-height: 1.5;
+  letter-spacing: var(--ls-capitales);
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--or);
+  opacity: .92;
+  margin: 0 0 10px;
+}
+.bandeau h1 {
+  font-family: var(--f-script);
+  font-weight: 400;
+  font-size: clamp(38px, 5.4vw, 64px);
+  line-height: 1.35;
+  letter-spacing: normal;
+  margin: -.17em 0 .06em;
+  background: linear-gradient(100deg, var(--or-sombre) 0%, var(--or-clair) 28%, #fff6dd 45%, var(--or-clair) 62%, var(--or-sombre) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: or-balaye 7s linear infinite;
+  filter: drop-shadow(0 2px 18px rgba(217,185,119,.35));
+}
+@keyframes or-balaye { to { background-position: 250% 0; } }
+.bandeau .chapeau {
+  font-family: var(--f-sans);
+  font-size: var(--t-accroche);
+  line-height: var(--lh-accroche);
+  color: var(--sur-sombre-faible);
+  max-width: 620px;
+  margin: 10px auto 0;
+}
+
+/* --- Le corps du texte -------------------------------------------- */
+.lecture { background: var(--creme); padding: 70px 0 84px; }
+.texte {
+  max-width: 760px;
+  margin: 0 auto;
+  font-family: var(--f-sans);
+  font-size: var(--t-corps);
+  line-height: var(--lh-corps);
+  color: var(--texte);
+}
+.texte > :first-child { margin-top: 0; }
+.texte h2 {
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: clamp(22px, 2.3vw, 28px);
+  line-height: 1.22;
+  letter-spacing: -.3px;
+  color: var(--rouge-profond);
+  margin: 46px 0 14px;
+}
+.texte h3 {
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: var(--t-carte);
+  line-height: 1.25;
+  color: var(--rouge-profond);
+  margin: 32px 0 10px;
+}
+.texte p { margin: 0 0 16px; }
+.texte ul, .texte ol { margin: 0 0 18px; padding-left: 22px; }
+.texte li { margin: 0 0 8px; }
+.texte strong { color: var(--nuit); font-weight: 600; }
+.texte a { color: var(--rouge); text-underline-offset: 3px; }
+.texte a:hover { color: var(--rouge-clair); }
+/* Un filet doré sous chaque titre de niveau deux : les pages longues se
+   parcourent du regard avant de se lire. */
+.texte h2::after {
+  content: '';
+  display: block;
+  width: 46px;
+  height: 2px;
+  margin-top: 12px;
+  background: linear-gradient(90deg, var(--or) 0%, rgba(217,185,119,0) 100%);
+}
+
+/* Le retour, en bas de chaque page de texte. */
+.retour {
+  max-width: 760px;
+  margin: 52px auto 0;
+  padding-top: 26px;
+  border-top: 1px solid rgba(38,7,10,.12);
+  text-align: center;
+}
+
+/* --- La FAQ sur sa propre page ------------------------------------ */
+.faq-page { max-width: 760px; margin: 0 auto; }
+.faq-page .q + .q { margin-top: 12px; }
+
+/* --- Le remerciement ----------------------------------------------- */
+.merci { text-align: center; }
+.merci .texte { max-width: 620px; }
+
+@media (max-width: 767px) {
+  .bandeau { padding: 112px 0 44px; }
+  .lecture { padding: 48px 0 60px; }
+  .texte h2 { margin-top: 36px; }
+}
+/* ==================================================================
+   14. Les écrans étroits
+   ================================================================== */
+@media (max-width: 980px) {
+  .concept-haut,
+  .histoire { grid-template-columns: 1fr; gap: 40px; }
+  .histoire-texte { max-width: none; }
+  .cartes-4 { grid-template-columns: repeat(2, 1fr); }
+  .arche { max-width: 420px; margin: 0 auto; }
+  .pied-grille { grid-template-columns: 1fr 1fr; }
+}
+
+/* Le menu bascule en burger bien avant les tailles de texte : à 16px — la
+   taille du site — les quatre liens, le logo et le bouton ne tiennent plus
+   sur une ligne en dessous de 900px, et la barre déborderait. */
+@media (max-width: 900px) {
+  .burger { display: block; }
+
+  /* Sous 900px on revient à deux blocs : logo à gauche, burger à droite. */
+  .entete .page { display: flex; justify-content: space-between; }
+
+  /* Le menu déroulant : on anime la hauteur, pas l'affichage, pour qu'il
+     glisse au lieu d'apparaître d'un bloc. */
+  .nav {
+    display: block;
+    position: absolute;
+    top: 100%; left: 16px; right: 16px;
+    background: #26070A;
+    border: 1px solid rgba(239,217,164,.16);
+    border-radius: 14px;
+    padding: 0 10px;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height .4s cubic-bezier(.2,.8,.3,1), opacity .3s, padding .3s;
+  }
+  .nav[data-ouvert] { max-height: 340px; opacity: 1; padding: 10px; }
+  /* « justify-self » ne sert pas qu'en grille : sur une boîte de bloc,
+     il la rétrécit à son contenu et la recentre. Laissé tel quel, le
+     panneau affichait une colonne de liens étroite, flottant au milieu
+     au lieu de remplir sa largeur. */
+  .entete .menu, .nav-cta { justify-self: stretch; }
+  .menu {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .menu li { width: 100%; }
+  .menu a:not(.btn) { display: block; padding: 13px 12px; }
+  .menu a:not(.btn)::after { display: none; }
+  .nav .btn { display: flex; width: 100%; margin: 6px 0; font-size: var(--t-btn); }
+}
+
+@media (max-width: 767px) {
+  .section { padding: 68px 0; }
+  .page { padding: 0 20px; }
+
+  .hero { padding: 128px 0 90px; min-height: auto; }
+  .hero-boutons .btn { width: 100%; max-width: 320px; }
+  .sapins { height: 90px; }
+
+  .carte-soiree { padding: 40px 24px 38px; }
+  .carte-soiree .deco { right: 18px; bottom: 16px; font-size: 20px; }
+
+  .cartes-4 { grid-template-columns: 1fr; }
+
+  .etape { padding: 14px 16px; gap: 14px; align-items: flex-start; }
+  .boule { margin-top: 2px; }
+
+  .pied-grille { grid-template-columns: 1fr; gap: 30px; }
+  .guirlande { gap: 10px; }
+}
+
+@media (max-width: 400px) {
+  /* La taille vient du jeton ; seul l'habillage se resserre. */
+  .pastille { padding: 9px 16px; }
+}
+
+/* ==================================================================
+   15. Mouvement réduit
+   On coupe le décor, jamais le contenu : tout reste lisible et en place.
+   ================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+  .apparait,
+  .apparait-carte,
+  .apparait-etape,
+  .apparait-grande { opacity: 1; transform: none; animation: none !important; }
+  /* Décorations à leur place finale : ni entrée, ni boucle. Et la
+     bannière ne bouge pas : la parallaxe est un mouvement comme un autre. */
+  .ornement-entree,
+  .ornement-boucle,
+  .ornement-img { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .hero-fond { transform: none !important; top: 0 !important; bottom: 0 !important; }
+  /* Le survol garde sa lumière — liseré, ombre — mais plus son geste. */
+  .carte-soiree:hover, .arche:hover, .histoire-img:hover,
+  .carte-soiree:hover::before, .arche:hover::before, .histoire-img:hover::before { transform: none !important; }
+  /* Le canvas reste : en mouvement réduit il ne porte plus que la
+     congère, qui ne bouge pas. Ce sont les flocons qu'on retire. */
+}
+
+/* À l'impression, on garde le texte et on jette le décor. */
+@media print {
+  #neige, .bokeh, .sapins, .guirlande, .entete, .ornement { display: none; }
+  .section-sombre, .pied { background: #fff !important; color: #000 !important; }
+}
+/* Le texte peut se replier sans être coupé sur les petits écrans. */
+.btn { white-space: normal; text-align: center; max-width: 100%; }
+.page > *, .etape-texte, .histoire-texte, .pied-grille > * { min-width: 0; }
+main p, main li, .pied a { overflow-wrap: anywhere; }
+.annonce-mentions > span { min-width: 0; }
+@media (max-width: 480px) {
+  .annonce-mentions { column-gap: 8px; }
+  .parite { font-size: 14px; line-height: 1.5; }
+  .carte-soiree .adresse-soiree { white-space: normal; }
+}
+</style>
+</head>
+
+<body>
+
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<!-- ================================ EN-TÊTE ================================ -->
+<header class="entete" id="entete">
+  <div class="page">
+    <a href="index.html" class="logo">Lille In love.</a>
+
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="nav" id="menu">
+      <ul class="menu">
+        <li><a href="index.html#haut">Accueil</a></li>
+        <li><a href="index.html#concept">Le concept</a></li>
+        <li><a href="index.html#deroule">Le déroulé</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+      </ul>
+      <a class="btn btn-blanc btn-sm nav-cta" href="inscription.html">Je veux participer</a>
+    </div>
+  </div>
+</header>
+
+<main id="contenu">
+
+<section class="bandeau">
+  <div class="page">
+    <p class="sur">Lille in Love</p>
+    <h1>Mentions légales</h1>
+  </div>
+</section>
+
+<section class="lecture">
+  <div class="page">
+    <div class="texte">
+      <h2>01. Éditeur du site</h2><p>Le site <strong>in-love.fr</strong> est édité par :</p><p><strong>Marvin Varane</strong><br />Entrepreneur individuel<br />59320 Haubourdin, France<br />SIRET : 841 762 743 00018<br />TVA intracommunautaire : FR38841762743<br />Contact : <a href="mailto:info@in-love.fr">info@in-love.fr</a></p><h2>02. Directeur de la publication</h2><p>Marvin Varane, en sa qualité d’éditeur du site.</p><h2>03. Hébergement</h2><p>Le site est hébergé par :</p><p><strong>Hostinger</strong><br />Švitrigailos str. 34, Vilnius 03230 Lithuania : <a href="https://www.hostinger.com/">www.hostinger.com</a></p><h2>04. Propriété intellectuelle</h2><p>L’ensemble du site in-love.fr (textes, photographies, graphismes, logo, charte graphique, code source) est protégé par les dispositions du Code de la propriété intellectuelle.</p><p>Toute reproduction, représentation, modification, publication, adaptation totale ou partielle de ces éléments, quel que soit le moyen ou le procédé utilisé, est interdite sans autorisation écrite préalable de l’éditeur.</p><p>Les marques, dénominations sociales et logos figurant sur le site et appartenant à des tiers sont la propriété de leurs détenteurs respectifs.</p><h2>05. Liens hypertextes</h2><p>Le site in-love.fr peut contenir des liens hypertextes vers d’autres sites. L’éditeur ne saurait être tenu responsable du contenu de ces sites tiers, ni de l’usage qui pourrait en être fait par les utilisateurs.</p><h2>06. Données personnelles</h2><p>Le traitement des données personnelles collectées sur le site est décrit en détail dans notre <a href="politique-de-confidentialite.html">politique de confidentialité</a>.</p><p>Conformément au Règlement Général sur la Protection des Données (RGPD) et à la loi Informatique et Libertés, tu disposes d’un droit d’accès, de rectification, d’effacement, d’opposition, de limitation du traitement et de portabilité de tes données. Pour exercer ces droits, écris à <a href="mailto:info@in-love.fr">info@in-love.fr</a>.</p><p>Tu peux également introduire une réclamation auprès de la Commission Nationale de l’Informatique et des Libertés (CNIL), 3 place de Fontenoy, 75007 Paris — <a href="https://www.cnil.fr/">www.cnil.fr</a>.</p><h2>07. Cookies et traceurs</h2><p>Le site lilleinlove.fr utilise un nombre minimal de cookies techniques nécessaires à son fonctionnement (session, sécurité). Aucun cookie publicitaire ni de profilage n’est déposé.</p><p>Les emails transactionnels envoyés depuis le site contiennent un pixel de suivi d’ouverture fourni par notre prestataire Resend. Ce dispositif a pour seule finalité d’améliorer la délivrabilité et le suivi opérationnel des envois liés à ton inscription.</p><h2>08. Loi applicable</h2><p>Le présent site et les présentes mentions légales sont régis par la loi française. En cas de litige, et après échec de toute tentative de recherche d’une solution amiable, les tribunaux français seront seuls compétents.</p><h2>09. Contact</h2><p>Pour toute question, écris à <a href="mailto:info@in-love.fr">info@in-love.fr</a>. Nous répondons sous 48 heures ouvrées.</p>
+    </div>
+    <p class="retour"><a class="btn btn-rouge" href="index.html">Retour à la soirée de Noël</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- =============================== PIED DE PAGE ============================ -->
+<footer class="pied">
+  <div class="guirlande" id="guirlande" aria-hidden="true"></div>
+
+  <div class="page">
+    <div class="pied-grille">
+      <div>
+        <a href="index.html#haut" class="logo">Lille in Love.</a>
+        <p>Soirées célibataires à Lille</p>
+        <a class="insta" href="https://www.instagram.com/lilleinlove.events/" target="_blank" rel="noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          Instagram
+        </a>
+      </div>
+
+      <div>
+        <h4>Liens utiles</h4>
+        <ul>
+          <li><a href="mentions-legales.html">Mentions légales</a></li>
+          <li><a href="reglement.html">Règlement</a></li>
+          <li><a href="politique-de-confidentialite.html">Politique de confidentialité</a></li>
+          <li><a href="cgv.html">CGV</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:info@in-love.fr">info@in-love.fr</a></li>
+          <li><span>Lille</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pied-bas">
+      Copyright © <span id="annee">2026</span>. Tous droits réservés, Lille in Love
+    </div>
+  </div>
+</footer>
+
+
+<script>
+(function () {
+  'use strict';
+  /* Le strict minimum : l'année, la barre qui se pose, le menu des petits
+     écrans, la guirlande, et l'accordéon s'il y en a un. Ces pages n'ont
+     ni neige, ni décorations, ni carrousel — rien à animer. */
+  var an = document.getElementById('annee');
+  if (an) an.textContent = String(new Date().getFullYear());
+
+  var entete = document.getElementById('entete'), colle = null;
+  function regardeLeScroll() {
+    var veut = window.scrollY > 40;
+    if (veut === colle) return;
+    colle = veut;
+    if (veut) entete.setAttribute('data-colle', '');
+    else entete.removeAttribute('data-colle');
+  }
+  regardeLeScroll();
+  window.addEventListener('scroll', regardeLeScroll, { passive: true });
+
+  var burger = document.getElementById('burger'), menu = document.getElementById('menu');
+  burger.addEventListener('click', function () {
+    var ouvert = menu.hasAttribute('data-ouvert');
+    if (ouvert) menu.removeAttribute('data-ouvert');
+    else menu.setAttribute('data-ouvert', '');
+    burger.setAttribute('aria-expanded', String(!ouvert));
+    burger.setAttribute('aria-label', ouvert ? 'Ouvrir le menu' : 'Fermer le menu');
+  });
+  menu.addEventListener('click', function (e) {
+    if (e.target.closest('a')) {
+      menu.removeAttribute('data-ouvert');
+      burger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.querySelectorAll('.q > button').forEach(function (bouton) {
+    bouton.addEventListener('click', function () {
+      var carte = bouton.parentElement;
+      var ouvert = carte.hasAttribute('data-ouvert');
+      if (ouvert) carte.removeAttribute('data-ouvert');
+      else carte.setAttribute('data-ouvert', '');
+      bouton.setAttribute('aria-expanded', String(!ouvert));
+    });
+  });
+
+  var guirlande = document.getElementById('guirlande');
+  var teintes = ['#26070A', '#efd9a4', '#3f8f5a', '#26070A', '#d9b977', '#2f7fb5'];
+  function poseLaGuirlande() {
+    var combien = Math.min(60, Math.floor(window.innerWidth / 22));
+    if (guirlande.childElementCount === combien) return;
+    guirlande.innerHTML = '';
+    for (var i = 0; i < combien; i++) {
+      var ampoule = document.createElement('i');
+      ampoule.style.background = teintes[i % teintes.length];
+      ampoule.style.animationDelay = (i % 7) * -0.42 + 's';
+      guirlande.appendChild(ampoule);
+    }
+  }
+  poseLaGuirlande();
+  var attente = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(attente);
+    attente = setTimeout(poseLaGuirlande, 180);
+  });
+})();
+</script>
+
+</body>
+</html>
