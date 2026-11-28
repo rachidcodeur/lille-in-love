@@ -420,7 +420,18 @@ export default function InscriptionForm({ apiBase = '', version = 'complet', reg
       // le remerciement, et une redirection l'emporterait avant qu'on ait
       // eu le temps de le lire. Le jeton ne voyage pas dans l'adresse —
       // il resterait dans l'historique et dans les journaux.
-      if (result.matchingToken) return;
+      //
+      // Et le lien à partager compte autant : il ne vit que sur cet
+      // écran — /merci ne reçoit que le prénom, pas le fait qu'on
+      // vienne accompagné — et une redirection l'emporterait lui aussi.
+      //
+      // Donc la même condition qu'au-dessus, pas une variante : « reste
+      // quelque chose à voir » se décide une fois. La version précédente
+      // regardait le jeton seul, que le serveur délivre à tout parcours
+      // long ; elle retenait la personne sur l'écran de fin pour un
+      // service éteint. La remplacer par l'interrupteur seul aurait fait
+      // l'erreur inverse, et perdu le partage.
+      if (resteAVoir) return;
 
       const destination = `/merci?${new URLSearchParams({
         ...(prenom ? { p: prenom } : {}),

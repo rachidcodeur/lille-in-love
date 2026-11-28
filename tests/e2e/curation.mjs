@@ -115,7 +115,12 @@ done.includes('Camille') ? ok(`écran de fin : « ${done} »`) : bad('pas d’é
 
 // La confirmation a maintenant sa propre adresse : on y arrive vraiment, et
 // le prénom fait le voyage.
-await page.waitForTimeout(1200);
+//
+// On attend l'adresse, pas une durée. Le formulaire laisse 400 ms à
+// l'événement du pixel avant de naviguer, et sur une machine chargée
+// la navigation elle-même prenait plus que le délai fixe qu'on
+// s'accordait ici : le test criait au loup une fois sur deux.
+await page.waitForURL(/\/merci/, { timeout: 8000 }).catch(() => {});
 page.url().includes('/merci')
   ? ok(`redirigé vers la page de remerciement (${new URL(page.url()).pathname})`)
   : bad('pas de redirection vers /merci', page.url());
@@ -3268,6 +3273,14 @@ quizEnBase.reponses.q01 === 'excellente' && !quizEnBase.envoye_at
   ? ok('le brouillon est gardé à chaque section, sans être compté comme un avis')
   : bad('brouillon mal enregistré', JSON.stringify(quizEnBase.reponses));
 
+// On attend que l'écran ait avancé, au lieu de le lire aussitôt. Le
+// brouillon part au serveur et la section suit : la vérification ci-dessus
+// n'attendait que l'écriture en base, et sur une machine chargée on lisait
+// encore « 01 ».
+await jusqua(
+  async () => ((await tel.locator('.cr-quiz-chapeau').innerText().catch(() => '')) || '').includes('02'),
+  8000,
+);
 (await tel.locator('.cr-quiz-chapeau').innerText()).includes('02')
   ? ok('et l’on passe à la section suivante')
   : bad('la section n’a pas changé');
