@@ -341,7 +341,7 @@ log02?.status === 'programme' ? ok('journalisé comme « programmé »') : bad('
 section('5. Annuler une validation : la bienvenue est rattrapée');
 
 // On ne refuse plus personne, mais un clic malheureux doit pouvoir être
-// repris : sans ça, la bienvenue partirait six heures plus tard sans recours.
+// repris : sans ça, la bienvenue partirait un quart d'heure plus tard sans recours.
 const envoisAvantAnnulation = s.sent.length;
 await page.getByRole('button', { name: /Annuler la validation/ }).click();
 await page.waitForTimeout(2000);
@@ -1337,7 +1337,7 @@ const idJetee = await semerCorbeille({ first_name: 'Jetee', email: 'jetee@exampl
 await semerCorbeille({ first_name: 'Gardee', email: 'gardee@example.com' });
 
 // Une bienvenue programmée doit être arrêtée au passage : une personne
-// retirée ne peut pas recevoir un message six heures plus tard.
+// retirée ne peut pas recevoir un message un quart d'heure plus tard.
 await fetch(`${BASE}/api/admin/decision`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },

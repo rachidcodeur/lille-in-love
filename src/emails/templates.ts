@@ -49,7 +49,7 @@ function candidatureRecue({ firstName }: Vars): EmailPayload {
   return { subject: `Inscription ${firstName}`, html, text: toPlainText(html) };
 }
 
-/** 02 · Bienvenue dans le club — 24 h après la validation par les deux curateurs. */
+/** 02 · Bienvenue dans le club — au délai configuré après la validation (25 min). */
 function bienvenue({ firstName }: Vars): EmailPayload {
   const name = escapeHtml(firstName);
   const html = render({

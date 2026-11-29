@@ -23,7 +23,7 @@ const sortie = mkdtempSync(join(tmpdir(), 'lil-regles-'));
 execFileSync(
   'npx',
   ['tsc', 'src/lib/crush-regles.ts', 'src/lib/csv.ts', 'src/lib/groupes.ts', 'src/lib/manches.ts',
-   'src/lib/questionnaire.ts', 'src/lib/matching.ts',
+   'src/lib/questionnaire.ts', 'src/lib/matching.ts', 'src/lib/env.ts',
    '--outDir', sortie, '--target', 'ES2022', '--module', 'esnext',
    '--moduleResolution', 'bundler', '--strict'],
   { stdio: 'inherit' },
@@ -31,6 +31,24 @@ execFileSync(
 // Sans ce marqueur, Node lit le JavaScript compilé comme du CommonJS et
 // butte sur le premier « export ».
 writeFileSync(join(sortie, 'package.json'), '{ "type": "module" }');
+
+// tsc recopie les chemins d'import tels qu'ils sont écrits — « ./brand »,
+// sans extension, parce que le bundler de Next s'en arrange. Node en module
+// ESM, non : il veut le nom de fichier complet. On le complète ici, sur le
+// JavaScript émis, plutôt que d'alourdir le code source pour une suite de
+// tests.
+{
+  const { readdirSync, readFileSync: lire, writeFileSync: ecrire } = await import('node:fs');
+  for (const nom of readdirSync(sortie).filter((n) => n.endsWith('.js'))) {
+    const chemin = join(sortie, nom);
+    const avant = lire(chemin, 'utf8');
+    const apres = avant.replace(
+      /(\bfrom\s*['"])(\.\.?\/[^'"]*?)(['"])/g,
+      (tout, debut, ref, fin) => (/\.[cm]?js$/.test(ref) ? tout : `${debut}${ref}.js${fin}`),
+    );
+    if (apres !== avant) ecrire(chemin, apres);
+  }
+}
 
 const { peutVoir, age, rang, nomManche, lienWhatsApp, instantDepuisParis, heureDeParis } = await import(join(sortie, 'crush-regles.js'));
 const { lireCsv, colonne } = await import(join(sortie, 'csv.js'));
@@ -573,6 +591,41 @@ section('11. Le modèle de configuration n’oublie personne');
   oubliees.length === 0
     ? ok('toute variable lue par le code est nommée dans .env.example')
     : bad('variables absentes du modèle', oubliees.join(', '));
+}
+
+/* ---------------------------------------------------------------- */
+section('12. Le délai de réponse par défaut');
+
+{
+  // Les suites de bout en bout fixent DELAI_REPONSE_MINUTES à 2 : le défaut
+  // du code n'était donc vérifié nulle part, et c'est lui qui s'applique si
+  // la variable manque en production.
+  const { env } = await import(join(sortie, 'env.js'));
+
+  const avant = process.env.DELAI_REPONSE_MINUTES;
+  const avantAncien = process.env.DELAI_BIENVENUE_MINUTES;
+  delete process.env.DELAI_REPONSE_MINUTES;
+  delete process.env.DELAI_BIENVENUE_MINUTES;
+
+  env.delaiReponseMinutes() === 25
+    ? ok('sans variable, la bienvenue part 25 minutes après la validation')
+    : bad('défaut inattendu', String(env.delaiReponseMinutes()));
+
+  process.env.DELAI_REPONSE_MINUTES = '40';
+  env.delaiReponseMinutes() === 40
+    ? ok('et la variable reprend la main quand elle est posée')
+    : bad('la variable est ignorée', String(env.delaiReponseMinutes()));
+
+  // Resend refuse de programmer au-delà de 30 jours : on plafonne plutôt
+  // que de laisser partir une demande qu'il rejettera.
+  process.env.DELAI_REPONSE_MINUTES = String(60 * 24 * 60);
+  env.delaiReponseMinutes() === 30 * 24 * 60
+    ? ok('au-delà de 30 jours, le délai est ramené à la limite de Resend')
+    : bad('pas de plafond', String(env.delaiReponseMinutes()));
+
+  if (avant === undefined) delete process.env.DELAI_REPONSE_MINUTES;
+  else process.env.DELAI_REPONSE_MINUTES = avant;
+  if (avantAncien !== undefined) process.env.DELAI_BIENVENUE_MINUTES = avantAncien;
 }
 
 /* ---------------------------------------------------------------- */

@@ -17,8 +17,8 @@ import type { MemberSummary } from './admin';
 export async function mettreALaCorbeille(memberId: string): Promise<{ envoiArrete: boolean }> {
   const db = supabaseAdmin();
 
-  // Une personne qu'on retire ne doit pas recevoir la bienvenue six heures
-  // plus tard. On annule avant de ranger.
+  // Une personne qu'on retire ne doit pas recevoir la bienvenue un quart
+  // d'heure plus tard. On annule avant de ranger.
   const { echec } = await cancelPendingDecisionEmails(memberId);
 
   const { error } = await db

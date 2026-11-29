@@ -46,7 +46,7 @@ les liens du formulaire.
 | Email | Quand |
 | --- | --- |
 | 01 · Candidature reçue | à l'inscription, tout de suite |
-| 02 · Bienvenue dans le club | **6 h après la validation** |
+| 02 · Bienvenue dans le club | **25 min après la validation** |
 
 **Un troisième message vient à toi**, pas au candidat : à chaque inscription,
 une alerte part sur `info@in-love.fr` avec le nom, l'adresse et un lien vers
@@ -77,7 +77,7 @@ npm run dev
 
 Inscris-toi avec ta propre adresse, valide ta fiche dans `/admin`, et la
 bienvenue part au délai configuré (`DELAI_REPONSE_MINUTES=2` en local, pour
-ne pas attendre six heures).
+ne pas attendre le quart d'heure).
 
 ### Vérifier sans rien casser
 
@@ -165,7 +165,7 @@ Quatre valeurs diffèrent de ton `.env.local` :
 
 | Variable | En production | Pourquoi |
 | --- | --- | --- |
-| `DELAI_REPONSE_MINUTES` | **`360`** | 6 h. En local, `2` pour les essais. |
+| `DELAI_REPONSE_MINUTES` | **`25`** | 25 min. En local, `2` pour les essais. |
 | `ADMIN_CODE` | **un code long** | sans lui, `/admin` est public une fois en ligne |
 | `IP_HASH_SALT` | **une nouvelle valeur** | `openssl rand -hex 32` |
 | `VOTES_REQUIS` | `1` ou `2` | `2` pour la règle des deux curateurs |
@@ -345,7 +345,7 @@ Une fiche par personne : photos en grand (clic pour agrandir, flèches pour
 passer de l'une à l'autre), réponses, et le journal des emails.
 
 Un seul bouton : **Valider la candidature**. Elle programme « Bienvenue dans
-le club » six heures plus tard.
+le club » vingt-cinq minutes plus tard.
 
 Le second bouton, **« Annuler la validation »**, n'est pas un refus : c'est le
 droit à l'erreur. Il n'apparaît qu'après une validation, remet la candidature
@@ -533,7 +533,7 @@ sur l'adresse qu'on a sous les yeux.
       perd sans elle.
 - [ ] La reprise des anciennes candidatures lancée (section 8)
 - [ ] Une inscription en répondant **« oui, je viens avec quelqu'un »**
-- [ ] `DELAI_REPONSE_MINUTES=360` en production
+- [ ] `DELAI_REPONSE_MINUTES=25` en production
 - [ ] `ADMIN_CODE` renseigné
 - [ ] `IP_HASH_SALT` différent de celui du poste local
 - [ ] `/api/health` répond `ok: true` sur `app.in-love.fr`

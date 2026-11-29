@@ -16,7 +16,7 @@ type Decision = 'valide' | 'nouveau';
 
 type Feedback = { kind: 'ok' | 'ko'; message: string };
 
-/** « dans 6 heures », « dans 2 minutes » — pour annoncer ce qui va se passer. */
+/** « dans 25 minutes », « dans 2 heures » — pour annoncer ce qui va se passer. */
 function delayInWords(minutes: number): string {
   if (minutes <= 0) return 'tout de suite';
   if (minutes < 60) return `dans ${minutes} minute${minutes > 1 ? 's' : ''}`;

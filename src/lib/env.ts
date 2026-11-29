@@ -65,16 +65,23 @@ export const env = {
 
   /**
    * Délai entre une décision de curation et l'envoi de la réponse, en minutes.
-   * Une validation programme la bienvenue 6 h plus tard (360 minutes).
+   * Une validation programme la bienvenue 25 minutes plus tard.
    * Quelques minutes suffisent pour un test local.
    *
    * DELAI_BIENVENUE_MINUTES est l'ancien nom, du temps où seule la bienvenue
    * attendait : il reste lu pour ne pas casser un .env existant.
    */
   delaiReponseMinutes: () => {
-    // 6 heures par défaut : assez pour que la validation ne paraisse pas
-    // automatique, assez court pour que la personne s'en souvienne encore.
-    const defaut = 360;
+    // 25 minutes par défaut. Six heures laissaient le temps d'oublier
+    // qu'on s'était inscrit, et la réponse arrivait dans une journée
+    // déjà remplie. Un quart d'heure et quelques minutes suffisent pour
+    // que la validation ne paraisse pas automatique, et la personne est
+    // encore à ce qu'elle faisait en s'inscrivant.
+    //
+    // C'est aussi la fenêtre pendant laquelle « Annuler la validation »
+    // peut rattraper l'envoi : elle passe de six heures à vingt-cinq
+    // minutes, et c'est le prix assumé de la réponse rapide.
+    const defaut = 25;
     const brut =
       process.env.DELAI_REPONSE_MINUTES ?? process.env.DELAI_BIENVENUE_MINUTES ?? String(defaut);
     const parsed = Number(brut);
