@@ -19,8 +19,17 @@ next-env.d.ts
 # Les exports de participants : des noms, des e-mails, des personnes
 # réelles. Ils se téléchargent depuis le back-office quand on en a
 # besoin ; ils n'ont rien à faire dans l'historique public d'un dépôt.
-participants-*.csv
-*-participants.csv
+#
+# Le motif porte sur la racine, pas sur tout le dépôt : c'est là que ces
+# fichiers arrivent, et la seule fixture CSV du projet vit sous
+# tests/e2e/fixtures, qui reste suivie. Les exports de campagne portent
+# des noms qu'on n'anticipe pas — « 180_contacts_emails_prenoms.csv »,
+# « relance_sms_… », « sms_cathy_sophie.csv » — donc on ne les énumère
+# pas : tout CSV posé à la racine est tenu pour des données de gens, et
+# il faut un geste explicite pour en versionner un.
+/*.csv
+/exclusions-*.json
+/campagne*.json
 
 # Les dossiers et archives de livraison : une copie partielle du code,
 # datée, qu'on envoie à l'hébergeur à la main. Partielle est le mot
