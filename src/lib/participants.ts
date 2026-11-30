@@ -379,27 +379,100 @@ async function premieresPhotos(memberIds: string[]): Promise<Map<string, string>
   return parMembre;
 }
 
-/** Combien de participants par soirée, pour la liste des soirées. */
+/**
+ * Le compte d'un coup d'œil : combien, et dans quel équilibre.
+ *
+ * L'équilibre femmes / hommes est la première chose qu'on regarde en
+ * composant une soirée, et la seule qu'on ne peut pas rattraper le soir
+ * même. Elle mérite donc d'être lisible sans ouvrir la liste.
+ *
+ * `sansGenre` compte ceux dont on ne sait rien — un billet acheté par
+ * quelqu'un qui n'a jamais rempli le formulaire. Les fondre dans un des
+ * deux camps donnerait un équilibre faux.
+ */
+export type Compte = {
+  total: number;
+  femmes: number;
+  hommes: number;
+  sansGenre: number;
+  sansFiche: number;
+};
+
+export const COMPTE_VIDE: Compte = {
+  total: 0,
+  femmes: 0,
+  hommes: 0,
+  sansGenre: 0,
+  sansFiche: 0,
+};
+
+/** Le même compte, sur des gens déjà chargés — la page d'une soirée. */
+export function compterGenres(
+  gens: { gender?: string | null; member_id?: string | null }[],
+): Compte {
+  const compte: Compte = { ...COMPTE_VIDE, total: gens.length };
+
+  for (const qui of gens) {
+    if (qui.gender === 'femme') compte.femmes += 1;
+    else if (qui.gender === 'homme') compte.hommes += 1;
+    else compte.sansGenre += 1;
+    if (!qui.member_id) compte.sansFiche += 1;
+  }
+
+  return compte;
+}
+
+/** Combien de participants par soirée, et dans quel équilibre. */
 export async function compterParSoiree(
   soireeIds: string[],
-): Promise<Record<string, number>> {
-  const compte = Object.fromEntries(soireeIds.map((id) => [id, 0]));
+): Promise<Record<string, Compte>> {
+  const compte: Record<string, Compte> = Object.fromEntries(
+    soireeIds.map((id) => [id, { ...COMPTE_VIDE }]),
+  );
   if (soireeIds.length === 0) return compte;
 
   // Migration 28 pas encore passée : zéro partout, et la liste s'affiche.
-  const data = await parPaquets(soireeIds, async (lot) => {
-    const { data: lignes, error } = await supabaseAdmin()
+  const lignes = await parPaquets(soireeIds, async (lot) => {
+    const { data, error } = await supabaseAdmin()
       .from('lil_soiree_participants')
-      .select('soiree_id')
+      .select('soiree_id, member_id')
       .in('soiree_id', lot);
     if (error) throw new Error(error.message);
-    return lignes ?? [];
+    return data ?? [];
   }).catch(() => null);
-  if (!data) return compte;
+  if (!lignes) return compte;
 
-  for (const ligne of data) {
-    if (ligne.soiree_id in compte) compte[ligne.soiree_id] += 1;
+  // Le genre vit sur la fiche, jamais recopié ici : on va le chercher pour
+  // ceux qui en ont une.
+  const memberIds = lignes
+    .map((l) => l.member_id)
+    .filter((id): id is string => Boolean(id));
+
+  const genres = new Map<string, string | null>();
+  if (memberIds.length > 0) {
+    const membres = await parPaquets(memberIds, async (lot) => {
+      const { data, error } = await supabaseAdmin()
+        .from('lil_members')
+        .select('id, gender')
+        .in('id', lot);
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    }).catch(() => []);
+    for (const m of membres) genres.set(m.id, m.gender);
   }
+
+  for (const ligne of lignes) {
+    const sien = compte[ligne.soiree_id];
+    if (!sien) continue;
+
+    const genre = ligne.member_id ? genres.get(ligne.member_id) ?? null : null;
+    sien.total += 1;
+    if (genre === 'femme') sien.femmes += 1;
+    else if (genre === 'homme') sien.hommes += 1;
+    else sien.sansGenre += 1;
+    if (!ligne.member_id) sien.sansFiche += 1;
+  }
+
   return compte;
 }
 

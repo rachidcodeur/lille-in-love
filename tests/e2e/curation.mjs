@@ -4214,6 +4214,56 @@ await jusqua(async () => (await state()).participants.length === 8);
   ? bad('le participant retiré est toujours là')
   : ok('retirer quelqu’un l’enlève vraiment de la soirée');
 
+/* --- L'équilibre femmes / hommes -------------------------------- */
+// La seule chose qu'on ne rattrape pas le soir même, donc la seule qui
+// doit se lire sans ouvrir la liste.
+{
+  // Le retrait d'Omar vient d'avoir lieu : on relit la page plutôt que de
+  // comparer l'écran d'avant aux chiffres d'après.
+  await page.reload({ waitUntil: 'networkidle' });
+  await jusqua(async () => (await page.locator('.adm-stats-soiree').count()) > 0);
+
+  const etat = await state();
+  const miens = etat.participants.filter((p) => p.soiree_id === soireeJuin.id);
+  const genre = (p) =>
+    p.member_id ? (etat.members.find((m) => m.id === p.member_id) ?? {}).gender ?? null : null;
+  const femmes = miens.filter((p) => genre(p) === 'femme').length;
+  const hommes = miens.filter((p) => genre(p) === 'homme').length;
+  const sansFiche = miens.filter((p) => !p.member_id).length;
+
+  const stats = (await page.locator('.adm-stats-soiree').first().innerText()).replace(/\s+/g, ' ');
+
+  new RegExp(`${femmes} femme`).test(stats) && new RegExp(`${hommes} homme`).test(stats)
+    ? ok(`l’équilibre de la soirée se lit en haut : ${femmes} femmes, ${hommes} hommes`)
+    : bad('l’équilibre affiché ne correspond pas', `${stats} — attendu ${femmes}F ${hommes}H`);
+
+  sansFiche === 0 || new RegExp(`${sansFiche} sans candidature`).test(stats)
+    ? ok('ceux dont on ne sait rien ne sont fondus dans aucun des deux')
+    : bad('les sans-candidature sont comptés comme un genre', stats);
+
+  // « Agrandis un peu la tête des gens que je les vois mieux » : trente-huit
+  // pixels ne montraient qu'une pastille de couleur.
+  const tete = await page.locator('.adm-part .adm-avatar').first().boundingBox();
+  tete && tete.width >= 50
+    ? ok(`la tête des gens fait ${Math.round(tete.width)} pixels, assez pour reconnaître quelqu’un`)
+    : bad('les vignettes sont redevenues des pastilles', JSON.stringify(tete));
+
+  // Et le même compte sur la liste des soirées, où l'on compare deux
+  // soirées côte à côte.
+  await page.goto(`${BASE}/admin/soirees`, { waitUntil: 'networkidle' });
+  const ligne = (
+    await page.locator('.adm-soiree', { hasText: 'Soirée de juin' }).first().innerText()
+  ).replace(/\s+/g, ' ');
+
+  new RegExp(`${miens.length} participant`).test(ligne) &&
+  new RegExp(`${femmes} femme`).test(ligne) &&
+  new RegExp(`${hommes} homme`).test(ligne)
+    ? ok('la liste des soirées annonce le même compte, sans l’ouvrir')
+    : bad('la liste des soirées ne dit pas l’équilibre', ligne);
+
+  await page.goto(`${BASE}/admin/soirees/${soireeJuin.id}`, { waitUntil: 'networkidle' });
+}
+
 /* --- Rien n'est parti ------------------------------------------- */
 (await state()).sent.length === 0 && (await state()).emails.length === 0
   ? ok('et d’un bout à l’autre, aucun email : composer une soirée ne prévient personne')

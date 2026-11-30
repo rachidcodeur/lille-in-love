@@ -10,7 +10,8 @@ import { manches, participants as participantsCrush, questionnairesDe } from '@/
 import { depouiller } from '@/lib/questionnaire';
 import { facettes, vignettes } from '@/lib/admin';
 import { notificationsPossibles } from '@/lib/notifications';
-import { participantsDe, type Participant } from '@/lib/participants';
+import { compterGenres, participantsDe, type Participant } from '@/lib/participants';
+import { CompteGenres } from '@/components/admin/CompteGenres';
 import { getSoiree } from '@/lib/soirees';
 import { diagnostic } from '@/lib/panne';
 import { ordonner, ranger, trancheLisible } from '@/lib/tranches';
@@ -84,6 +85,8 @@ export default async function SoireePage({ params }: Props) {
       console.error('[soiree] candidatures illisibles ·', panneListe.detail);
     }
   }
+
+  const compte = compterGenres(gens);
 
   const cases = ranger(gens, tranches, (p) => ({
     age: p.age,
@@ -167,6 +170,15 @@ export default async function SoireePage({ params }: Props) {
                     : 'Aucune tranche annoncée : la soirée ne se découpe pas'}
               </p>
             </div>
+
+            {/* L'équilibre femmes / hommes de toute la soirée, avant le
+                détail par tranche : c'est la seule chose qu'on ne peut pas
+                rattraper le soir même. */}
+            {gens.length > 0 && (
+              <p className="adm-stats-soiree">
+                <CompteGenres compte={compte} avecTotal={false} />
+              </p>
+            )}
             <ListeParticipants tranches={tranches} cases={cases} />
           </div>
 

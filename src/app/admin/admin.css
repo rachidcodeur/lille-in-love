@@ -3289,10 +3289,18 @@ a.adm-btn:hover {
   opacity: 0.55;
 }
 
+/* Trente-huit pixels, c'était une pastille : on reconnaissait la couleur
+   d'une photo, pas le visage. Composer une soirée se fait en regardant les
+   gens, donc la tête passe à cinquante-six — assez pour reconnaître
+   quelqu'un sans ouvrir sa fiche. */
 .adm-part .adm-avatar {
-  width: 38px;
-  height: 38px;
+  width: 56px;
+  height: 56px;
   flex: none;
+}
+
+.adm-part .adm-avatar-empty {
+  font-size: 20px;
 }
 
 .adm-part-main {
@@ -3371,7 +3379,8 @@ a.adm-btn:hover {
 
   .adm-part-deplacer,
   .adm-part-retirer {
-    margin-left: 52px;
+    /* Alignés sous le nom : la largeur de la tête, plus la gouttière. */
+    margin-left: 70px;
   }
 
   .adm-part-meta {
@@ -3410,4 +3419,55 @@ a.adm-btn:hover {
 .adm-tranche-retirer:focus-visible {
   outline: 2px solid var(--gold-deep);
   outline-offset: 2px;
+}
+
+/* --- L'équilibre femmes / hommes ------------------------------------- */
+
+/* La première chose qu'on regarde en composant, et la seule qu'on ne
+   rattrape pas le soir même. Elle se lit donc sans ouvrir la liste : sur la
+   page d'une soirée, et sur chaque ligne de la liste des soirées. */
+.adm-stats-soiree {
+  margin: 10px 0 0;
+}
+
+.adm-compte-genres {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: baseline;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.adm-compte-genres > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.adm-compte-genres strong {
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+/* Deux teintes, pour que l'écart se voie sans lire les mots. */
+.adm-compte-genres > span[data-genre='femme'] {
+  background: var(--sand);
+}
+
+.adm-compte-genres > span[data-genre='homme'] {
+  background: var(--sand-deep);
+}
+
+/* Ce dont on ne sait rien ne se déguise pas en l'un des deux. */
+.adm-compte-genres > span[data-genre='inconnu'],
+.adm-compte-genres > span.adm-hint {
+  background: transparent;
+  border-style: dashed;
 }

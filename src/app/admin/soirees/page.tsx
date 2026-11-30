@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { PublierSoiree } from '@/components/admin/PublierSoiree';
 import { formatDate, formatDateTime } from '@/lib/libelles';
 import { cheptel, listerSoirees, type SoireeRow } from '@/lib/soirees';
-import { compterParSoiree } from '@/lib/participants';
+import { compterParSoiree, COMPTE_VIDE, type Compte } from '@/lib/participants';
+import { CompteGenres } from '@/components/admin/CompteGenres';
 import { ordonner, trancheLisible } from '@/lib/tranches';
 import { SupprimerSoiree } from '@/components/admin/SupprimerSoiree';
 
@@ -12,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export default async function SoireesPage() {
   let soirees: SoireeRow[] = [];
   let charges: Record<string, { participants: number; matchs: number }> = {};
-  let attendus: Record<string, number> = {};
+  let attendus: Record<string, Compte> = {};
   let indisponible: string | null = null;
 
   try {
@@ -88,9 +89,16 @@ export default async function SoireesPage() {
                     )}
                     <p className="adm-hint" style={{ margin: '8px 0 0' }}>
                       Enregistrée {formatDateTime(s.publiee_at)}
-                      {(attendus[s.id] ?? 0) > 0 &&
-                        ` · ${attendus[s.id]} participant${attendus[s.id] > 1 ? 's' : ''}`}
                     </p>
+
+                    {/* L'équilibre, à même la liste : on compose souvent
+                        deux soirées en parallèle, et c'est en les voyant
+                        côte à côte qu'on décide qui va où. */}
+                    {(attendus[s.id] ?? COMPTE_VIDE).total > 0 && (
+                      <p className="adm-stats-soiree">
+                        <CompteGenres compte={attendus[s.id]} />
+                      </p>
+                    )}
                     {/* Un crush time encore ouvert est ce qu'on cherche des
                         yeux un soir de soirée : ce bouton-là ne doit pas
                         ressembler aux autres. Le reste du temps, il mène
@@ -105,7 +113,7 @@ export default async function SoireesPage() {
                       )}
                       {s.crush_actif
                         ? 'Crush Time en cours'
-                        : (attendus[s.id] ?? 0) > 0
+                        : (attendus[s.id] ?? COMPTE_VIDE).total > 0
                           ? 'Les participants'
                           : 'Composer la soirée'}
                     </Link>
