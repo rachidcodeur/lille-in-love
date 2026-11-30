@@ -12,6 +12,7 @@ import { facettes, vignettes } from '@/lib/admin';
 import { notificationsPossibles } from '@/lib/notifications';
 import { participantsDe, type Participant } from '@/lib/participants';
 import { getSoiree } from '@/lib/soirees';
+import { diagnostic } from '@/lib/panne';
 import { ordonner, ranger, trancheLisible } from '@/lib/tranches';
 import { formatDate } from '@/lib/libelles';
 
@@ -41,33 +42,47 @@ export default async function SoireePage({ params }: Props) {
 
   let gens: Participant[] = [];
   let candidats: Candidat[] = [];
-  let indisponible: string | null = null;
+
+  // Les deux lectures échouent séparément, et c'est voulu : la liste des
+  // candidatures n'est qu'une des trois portes. Si elle tombe, le fichier
+  // et la saisie à la main marchent encore, et les gens déjà attendus
+  // n'ont aucune raison de disparaître avec elle.
+  let panne: (ReturnType<typeof diagnostic> & { quoi: string }) | null = null;
+  let panneListe: ReturnType<typeof diagnostic> | null = null;
 
   try {
     // L'âge se compte au soir de la soirée, et non aujourd'hui : on compose
     // des semaines avant, et une année près d'une borne change de colonne.
     gens = await participantsDe(id, { tranches, date: soiree.date_soiree });
-
-    const fiches = await facettes();
-    // Qui est déjà attendu, pour le montrer sans permettre de le recocher.
-    // Le rapprochement se fait sur l'adresse : c'est elle qui a servi à
-    // inscrire, par le fichier comme par la liste.
-    const attendus = new Set(gens.map((p) => p.email));
-    const apercus = await vignettes(fiches.map((f) => f.id));
-
-    candidats = fiches.map((f) => ({
-      id: f.id,
-      first_name: f.first_name,
-      last_name: f.last_name,
-      gender: f.gender,
-      age: f.age,
-      city: f.city,
-      soiree_groups: f.soiree_groups ?? [],
-      photo: apercus.get(f.id) ?? null,
-      deja: attendus.has(String(f.email).toLowerCase()),
-    }));
   } catch (cause) {
-    indisponible = cause instanceof Error ? cause.message : String(cause);
+    panne = { ...diagnostic(cause), quoi: 'participants' };
+    console.error('[soiree] participants illisibles ·', panne.detail);
+  }
+
+  if (!panne) {
+    try {
+      const fiches = await facettes();
+      // Qui est déjà attendu, pour le montrer sans permettre de le recocher.
+      // Le rapprochement se fait sur l'adresse : c'est elle qui a servi à
+      // inscrire, par le fichier comme par la liste.
+      const attendus = new Set(gens.map((p) => p.email));
+      const apercus = await vignettes(fiches.map((f) => f.id));
+
+      candidats = fiches.map((f) => ({
+        id: f.id,
+        first_name: f.first_name,
+        last_name: f.last_name,
+        gender: f.gender,
+        age: f.age,
+        city: f.city,
+        soiree_groups: f.soiree_groups ?? [],
+        photo: apercus.get(f.id) ?? null,
+        deja: attendus.has(String(f.email).toLowerCase()),
+      }));
+    } catch (cause) {
+      panneListe = diagnostic(cause);
+      console.error('[soiree] candidatures illisibles ·', panneListe.detail);
+    }
   }
 
   const cases = ranger(gens, tranches, (p) => ({
@@ -106,13 +121,28 @@ export default async function SoireePage({ params }: Props) {
         </p>
       )}
 
-      {indisponible ? (
+      {panne ? (
         <div className="adm-alerte" data-gravite="haute">
-          <strong>Les participants ne sont pas encore disponibles.</strong> Exécute{' '}
-          <code>supabase/28_soirees_participants.sql</code> dans le SQL Editor de Supabase, puis
-          recharge la page.
+          {panne.genre === 'migration' ? (
+            <>
+              <strong>Les participants ne sont pas encore disponibles.</strong> Exécute{' '}
+              <code>supabase/28_soirees_participants.sql</code> dans le SQL Editor de Supabase, puis
+              recharge la page.
+            </>
+          ) : panne.genre === 'injoignable' ? (
+            <>
+              <strong>La base n’a pas répondu.</strong> Il ne manque aucune migration : c’est la
+              connexion à Supabase qui a échoué. Recharge la page — si ça recommence, vérifie{' '}
+              <code>SUPABASE_URL</code>, le réseau, et que le projet n’est pas en pause.
+            </>
+          ) : (
+            <>
+              <strong>Les participants n’ont pas pu être lus.</strong> Le détail ci-dessous est ce
+              que la base a répondu, mot pour mot.
+            </>
+          )}
           <br />
-          <small>{indisponible}</small>
+          <small>{panne.detail}</small>
         </div>
       ) : (
         <>
@@ -151,6 +181,14 @@ export default async function SoireePage({ params }: Props) {
                   : 'Un autre fichier, ou quelques candidatures'}
               </p>
             </div>
+            {panneListe && (
+              <div className="adm-feedback" data-kind="ko" style={{ marginBottom: 14 }}>
+                <strong>La liste des candidatures n’a pas pu être lue.</strong> Le fichier et la
+                saisie à la main fonctionnent quand même.
+                <br />
+                <small>{panneListe.detail}</small>
+              </div>
+            )}
             <AjouterParticipants soireeId={id} candidats={candidats} />
           </div>
 

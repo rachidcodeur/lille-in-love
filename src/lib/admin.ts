@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { env } from './env';
 import { supabaseAdmin } from './supabase';
+import { parPaquets } from './paquets';
 import { rattraperEnvoisPasses } from './mailer';
 import type { FicheFiltrable, Filtres, Groupe } from './groupes';
 
@@ -380,13 +381,18 @@ export function lienPhoto(
 export async function vignettes(memberIds: string[]): Promise<Map<string, string>> {
   if (memberIds.length === 0) return new Map();
 
-  const { data, error } = await supabaseAdmin()
-    .from('lil_photos')
-    .select('id, member_id, position')
-    .in('member_id', memberIds)
-    .order('position', { ascending: true });
-
-  if (error) throw new Error(error.message);
+  // Par paquets : au-delà de quatre cents identifiants environ, la liste
+  // ne tient plus dans l'URL et Node refuse d'envoyer la demande. Voir
+  // `paquets.ts` — la panne ne ressemble en rien à sa cause.
+  const data = await parPaquets(memberIds, async (lot) => {
+    const { data: photos, error } = await supabaseAdmin()
+      .from('lil_photos')
+      .select('id, member_id, position')
+      .in('member_id', lot)
+      .order('position', { ascending: true });
+    if (error) throw new Error(error.message);
+    return photos ?? [];
+  });
 
   const parMembre = new Map<string, string>();
   for (const photo of data ?? []) {

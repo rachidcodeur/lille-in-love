@@ -1,5 +1,6 @@
 import { lienPhoto } from './admin';
 import { lireLesAttendus } from './fichier-participants';
+import { parPaquets } from './paquets';
 import { supabaseAdmin } from './supabase';
 import { ageAu, classer, trancheDeSoiree, type ARanger } from './tranches';
 
@@ -56,13 +57,18 @@ export async function importerDepuisCsv(options: {
   const db = supabaseAdmin();
 
   // Qui, parmi ces adresses, a déjà rempli le formulaire.
-  const { data: fiches, error: erreurFiches } = await db
-    .from('lil_members')
-    .select('id, email')
-    .in('email', attendus.map((a) => a.email));
-  if (erreurFiches) throw new Error(erreurFiches.message);
+  // Par paquets : un fichier de billetterie peut porter mille adresses, et
+  // une seule URL ne les contient pas (voir `paquets.ts`).
+  const fiches = await parPaquets(
+    attendus.map((a) => a.email),
+    async (lot) => {
+      const { data, error } = await db.from('lil_members').select('id, email').in('email', lot);
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    },
+  );
 
-  const parEmail = new Map((fiches ?? []).map((f) => [String(f.email).toLowerCase(), f.id]));
+  const parEmail = new Map(fiches.map((f) => [String(f.email).toLowerCase(), f.id]));
 
   // Qui est déjà de la soirée : le compte le dit, et l'`upsert` ne doit pas
   // écraser un rangement fait à la main sur un fichier reversé.
@@ -116,11 +122,14 @@ export async function ajouterDesCandidatures(options: {
 
   const db = supabaseAdmin();
 
-  const { data: fiches, error } = await db
-    .from('lil_members')
-    .select('id, email, first_name, last_name, birth_date')
-    .in('id', options.memberIds);
-  if (error) throw new Error(error.message);
+  const fiches = await parPaquets(options.memberIds, async (lot) => {
+    const { data, error } = await db
+      .from('lil_members')
+      .select('id, email, first_name, last_name, birth_date')
+      .in('id', lot);
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
 
   const { data: presents, error: erreurPresents } = await db
     .from('lil_soiree_participants')
@@ -129,7 +138,7 @@ export async function ajouterDesCandidatures(options: {
   if (erreurPresents) throw new Error(lisible(erreurPresents.message));
 
   const dejaLa = new Set((presents ?? []).map((p) => String(p.email).toLowerCase()));
-  const nouveaux = (fiches ?? []).filter((f) => !dejaLa.has(String(f.email).toLowerCase()));
+  const nouveaux = fiches.filter((f) => !dejaLa.has(String(f.email).toLowerCase()));
 
   if (nouveaux.length > 0) {
     const { error: erreurInsert } = await db.from('lil_soiree_participants').insert(
@@ -293,17 +302,20 @@ export async function participantsDe(
   >();
 
   if (memberIds.length > 0) {
-    const { data: membres, error: erreurMembres } = await db
-      .from('lil_members')
-      .select(
-        'id, first_name, last_name, birth_date, city, gender, status, soiree_groups, tranches_age',
-      )
-      .in('id', memberIds);
     // Une base en retard d'une migration ne doit pas emporter la liste des
     // gens attendus : on l'affiche sans ce que la fiche aurait apporté.
-    if (!erreurMembres) {
-      for (const m of membres ?? []) fiches.set(m.id, m);
-    }
+    const membres = await parPaquets(memberIds, async (lot) => {
+      const { data, error } = await db
+        .from('lil_members')
+        .select(
+          'id, first_name, last_name, birth_date, city, gender, status, soiree_groups, tranches_age',
+        )
+        .in('id', lot);
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    }).catch(() => []);
+
+    for (const m of membres) fiches.set(m.id, m);
   }
 
   const vignettes = await premieresPhotos(memberIds);
@@ -347,15 +359,18 @@ export async function participantsDe(
 async function premieresPhotos(memberIds: string[]): Promise<Map<string, string>> {
   if (memberIds.length === 0) return new Map();
 
-  const { data, error } = await supabaseAdmin()
-    .from('lil_photos')
-    .select('id, member_id, position')
-    .in('member_id', memberIds)
-    .order('position', { ascending: true });
-  if (error) return new Map();
+  const data = await parPaquets(memberIds, async (lot) => {
+    const { data: photos, error } = await supabaseAdmin()
+      .from('lil_photos')
+      .select('id, member_id, position')
+      .in('member_id', lot)
+      .order('position', { ascending: true });
+    if (error) throw new Error(error.message);
+    return photos ?? [];
+  }).catch(() => []);
 
   const parMembre = new Map<string, string>();
-  for (const photo of data ?? []) {
+  for (const photo of data) {
     // Triées par position : la première vue est la bonne.
     if (!parMembre.has(photo.member_id)) {
       parMembre.set(photo.member_id, lienPhoto(photo.id, 'admin', 'vignette'));
@@ -371,14 +386,18 @@ export async function compterParSoiree(
   const compte = Object.fromEntries(soireeIds.map((id) => [id, 0]));
   if (soireeIds.length === 0) return compte;
 
-  const { data, error } = await supabaseAdmin()
-    .from('lil_soiree_participants')
-    .select('soiree_id')
-    .in('soiree_id', soireeIds);
   // Migration 28 pas encore passée : zéro partout, et la liste s'affiche.
-  if (error) return compte;
+  const data = await parPaquets(soireeIds, async (lot) => {
+    const { data: lignes, error } = await supabaseAdmin()
+      .from('lil_soiree_participants')
+      .select('soiree_id')
+      .in('soiree_id', lot);
+    if (error) throw new Error(error.message);
+    return lignes ?? [];
+  }).catch(() => null);
+  if (!data) return compte;
 
-  for (const ligne of data ?? []) {
+  for (const ligne of data) {
     if (ligne.soiree_id in compte) compte[ligne.soiree_id] += 1;
   }
   return compte;

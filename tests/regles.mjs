@@ -25,6 +25,7 @@ execFileSync(
   ['tsc', 'src/lib/crush-regles.ts', 'src/lib/csv.ts', 'src/lib/groupes.ts', 'src/lib/manches.ts',
    'src/lib/questionnaire.ts', 'src/lib/matching.ts', 'src/lib/env.ts',
    'src/lib/tranches.ts', 'src/lib/fichier-participants.ts',
+   'src/lib/paquets.ts', 'src/lib/panne.ts',
    '--outDir', sortie, '--target', 'ES2022', '--module', 'esnext',
    '--moduleResolution', 'bundler', '--strict'],
   { stdio: 'inherit' },
@@ -57,6 +58,8 @@ const { trouve, presque, sansAccent } = await import(join(sortie, 'groupes.js'))
 const { ageAu, bornes, classer, enveloppe, ordonner, ranger, trancheDepuisBornes, trancheLisible } =
   await import(join(sortie, 'tranches.js'));
 const { lireLesAttendus } = await import(join(sortie, 'fichier-participants.js'));
+const { paquets } = await import(join(sortie, 'paquets.js'));
+const { diagnostic } = await import(join(sortie, 'panne.js'));
 
 const gens = {
   femmeHetero: { id: '1', gender: 'femme', orientation: 'hetero' },
@@ -827,6 +830,111 @@ section('14. Lire un fichier de participants');
   lireLesAttendus('').length === 0 && lireLesAttendus('Nom\nMartin\n').length === 0
     ? ok('un fichier vide ou sans adresse ne ramène rien')
     : bad('un fichier sans adresse a ramené quelque chose');
+}
+
+/* ---------------------------------------------------------------- */
+section('15. Des listes d’identifiants qui tiennent dans une URL');
+
+{
+  // Cinq cent dix-huit candidatures ont suffi à faire tomber la page des
+  // participants : la liste des identifiants faisait dix-neuf kilo-octets
+  // d'URL, et « fetch » de Node refuse au-delà de seize. Le test porte sur
+  // la longueur du texte, puisque c'est elle que la limite compte.
+  const uuid = (n) => `${String(n).padStart(8, '0')}-aaaa-bbbb-cccc-dddddddddddd`;
+  const cinqCentDixHuit = Array.from({ length: 518 }, (_, i) => uuid(i));
+
+  const lots = paquets(cinqCentDixHuit);
+  const toutes = lots.flat();
+
+  lots.length > 1
+    ? ok(`cinq cent dix-huit identifiants se découpent (${lots.length} paquets)`)
+    : bad('cinq cent dix-huit identifiants tiennent en un seul paquet');
+
+  lots.every((lot) => lot.join(',').length + 90 < 16000)
+    ? ok('aucun paquet n’approche la limite des seize kilo-octets')
+    : bad('un paquet dépasse la limite', JSON.stringify(lots.map((l) => l.join(',').length)));
+
+  toutes.length === 518 && new Set(toutes).size === 518
+    ? ok('découper ne perd ni ne duplique personne')
+    : bad('des identifiants manquent après découpage', String(toutes.length));
+
+  JSON.stringify(toutes) === JSON.stringify(cinqCentDixHuit)
+    ? ok('l’ordre est celui qu’on a donné')
+    : bad('l’ordre a changé au découpage');
+
+  // Quatre cents tenaient, cinq cents non : le seuil se franchit en
+  // grandissant, donc une liste courte ne doit pas changer de forme.
+  const courte = paquets([uuid(1), uuid(2), uuid(3)]);
+  courte.length === 1 && courte[0].length === 3
+    ? ok('une liste courte part en une requête, comme avant')
+    : bad('une liste courte a été découpée', JSON.stringify(courte));
+
+  paquets([]).length === 0 && paquets(['', 'a', '', 'a']).flat().join(',') === 'a'
+    ? ok('le vide et les doublons sont écartés')
+    : bad('le vide ou les doublons passent', JSON.stringify(paquets(['', 'a', '', 'a'])));
+
+  // Une adresse email est deux fois plus longue qu'un UUID : le découpage
+  // doit compter des caractères, pas des éléments.
+  const longues = Array.from({ length: 300 }, (_, i) => `prenom.nom.numero${i}@un-fournisseur-tres-long.example.com`);
+  paquets(longues).every((lot) => lot.join(',').length < 6500)
+    ? ok('des adresses longues se découpent plus tôt que des identifiants')
+    : bad('un paquet d’adresses dépasse le budget');
+
+  const enorme = 'x'.repeat(9000);
+  const seul = paquets([enorme, uuid(1)]);
+  seul.length === 2 && seul[0][0] === enorme
+    ? ok('une valeur plus longue que le budget part seule, sans être tronquée')
+    : bad('une valeur énorme a été mal rangée', JSON.stringify(seul.map((l) => l.length)));
+}
+
+/* ---------------------------------------------------------------- */
+section('16. Nommer la panne, et non la supposer');
+
+{
+  // L'alerte disait « exécute la migration 28 » alors que la migration
+  // était passée : la base n'avait simplement pas répondu. Les deux
+  // n'appellent pas le même geste, donc on ne les confond plus.
+  diagnostic(new Error('relation "public.lil_soiree_participants" does not exist')).genre ===
+  'migration'
+    ? ok('une table absente est reconnue comme une migration à passer')
+    : bad('une table absente n’est pas reconnue');
+
+  diagnostic(new Error('TypeError: fetch failed')).genre === 'injoignable'
+    ? ok('« fetch failed » est une base injoignable, pas une migration')
+    : bad('« fetch failed » mal classé');
+
+  // La vraie cause vit sous deux couches : c'est elle qu'on veut lire la
+  // prochaine fois.
+  const sous = new Error('fetch failed');
+  sous.cause = Object.assign(new Error('Headers Overflow Error'), {
+    code: 'UND_ERR_HEADERS_OVERFLOW',
+  });
+  const vu = diagnostic(sous);
+  vu.genre === 'injoignable' && /UND_ERR_HEADERS_OVERFLOW/.test(vu.detail)
+    ? ok('la cause enterrée remonte jusqu’au détail affiché')
+    : bad('la cause enterrée est perdue', vu.detail);
+
+  const dns = new Error('fetch failed');
+  dns.cause = Object.assign(new Error('getaddrinfo ENOTFOUND'), {
+    code: 'ENOTFOUND',
+    hostname: 'exemple.supabase.co',
+  });
+  /hostname=exemple\.supabase\.co/.test(diagnostic(dns).detail)
+    ? ok('le détail dit quel hôte n’a pas répondu')
+    : bad('l’hôte manque au détail', diagnostic(dns).detail);
+
+  diagnostic(new Error('new row violates row-level security policy')).genre === 'autre'
+    ? ok('ce qui n’est ni l’un ni l’autre ne se déguise pas')
+    : bad('une erreur quelconque a été rangée de force');
+
+  // Une chaîne qui se mord la queue ne doit pas tourner sans fin.
+  const boucle = new Error('premier');
+  const second = new Error('second');
+  boucle.cause = second;
+  second.cause = boucle;
+  diagnostic(boucle).detail.includes('second')
+    ? ok('une chaîne circulaire se déplie sans tourner en rond')
+    : bad('la chaîne circulaire a mal fini');
 }
 
 /* ---------------------------------------------------------------- */
