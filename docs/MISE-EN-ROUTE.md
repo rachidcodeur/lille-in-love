@@ -396,8 +396,76 @@ corbeille.
 
 ### Soirées
 
-`/admin/soirees` : nom, classe d'âge, date, heure, lieu. **Aucun email n'est
-envoyé** — ni à l'enregistrement, ni plus tard.
+`/admin/soirees` : nom, écart d'âge, date, heure, lieu, et **les tranches
+d'âge que la soirée concerne**. **Aucun email n'est envoyé** — ni à
+l'enregistrement, ni plus tard.
+
+**Deux façons de poser une tranche, de même rang.**
+
+Les cinq du formulaire — 18-25, 25-35, 34-45, 44-55, 54-67 — se cochent
+d'un clic, parce que ce sont celles auxquelles les gens ont répondu : une
+soirée qui les reprend sait tout de suite qui s'est reconnu dedans.
+
+Et **« Écrire une tranche sur mesure »** pour tout le reste : deux âges,
+bornes incluses, « Ajouter ». La première soirée allait de 26 à 36 ans, ce
+qu'aucune liste ne propose. Une tranche écrite à la main se pose **déjà
+cochée**, reste à l'écran même si on la décoche, et ne s'en va qu'avec son
+« × ». Elle range les participants exactement comme les cinq autres.
+
+**L'écart d'âge et les tranches sont deux choses.** L'écart (`26` à `36`)
+est ce qui s'écrit sur l'invitation ; les tranches sont la façon de
+découper la salle. Cocher une tranche remplit l'écart par commodité —
+pour qu'un oubli ne laisse pas une soirée « 25-35 » annoncée « 26 à 36
+ans ». Mais **dès que tu saisis l'écart toi-même, il ne bouge plus** :
+annoncer 26 à 36 ans tout en cochant la 25-35, pour retrouver qui l'avait
+demandée, est un choix délibéré, pas une incohérence à corriger.
+
+**Composer la soirée.** Ouvre-la, puis deux portes :
+
+- **Importer un CSV** — le fichier de la billetterie, un export Excel, les
+  adresses copiées d'une boîte mail. Il lui faut une seule chose : une
+  colonne dont l'en-tête contient « email ». Virgules, points-virgules ou
+  tabulations, peu importe. Chaque adresse est rapprochée des candidatures,
+  et ce qu'elle y trouve — photo, prénom, âge, ville, groupes, réponses —
+  s'affiche sans rien ressaisir. Une date de naissance ou un âge présent
+  dans le fichier ne sert qu'aux adresses qu'on ne connaît pas encore.
+- **Cocher dans la liste** — quand on a trié les candidatures en groupes et
+  qu'on sait qui on veut voir ensemble. Celles déjà attendues restent
+  visibles, sans pouvoir se recocher.
+- **À la main** — pour quelqu'un que ni le fichier ni les candidatures ne
+  connaissent : toi-même, un ami de dernière minute, une place payée à la
+  porte. Sans date de naissance, la personne apparaît sous « âge inconnu »,
+  ce qui est exact.
+
+Reverser le même fichier deux fois n'ajoute personne deux fois, et ne
+défait aucun déplacement fait à la main.
+
+**Le rangement par tranche.** Les participants se rangent tout seuls sur
+**leur âge le soir de la soirée** — et non celui du jour de l'import : on
+compose des semaines avant, et une année près d'une borne change de
+colonne.
+
+Les tranches du formulaire se chevauchent exprès : à 34 ans, les 25-35
+comme les 34-45 se défendent. Alors, et seulement alors, **c'est la soirée
+que la personne a demandée dans le formulaire qui l'emporte** — elle s'y
+est reconnue, elle la connaît mieux que nous. Si elle n'a rien dit, c'est
+la tranche dont elle est le plus près du centre. L'âge, lui, ne se discute
+pas : personne de 41 ans n'ira à la table des 25-35 parce qu'il l'a
+demandée.
+
+Deux cases ne sont jamais masquées, et ce sont celles à regarder :
+**« hors des tranches annoncées »** et **« âge inconnu »** — un billet
+acheté par quelqu'un qui n'a jamais rempli le formulaire. Les cacher
+donnerait une liste où il manque des gens sans dire lesquels.
+
+Le découpage se change à tout moment, en bas de la page de la soirée : les
+participants se rerangent sans rien réimporter. Un participant déplacé à la
+main, lui, garde sa place — sauf si la tranche où on l'avait mis disparaît.
+
+> **Avant la première soirée composée :** exécute
+> `supabase/28_soirees_participants.sql` dans le SQL Editor de Supabase.
+> Sans lui, la page le dit et rien ne s'enregistre. `/api/health` le
+> rappelle aussi.
 
 ---
 
@@ -490,8 +558,15 @@ demandent du HTTPS, que `localhost` n'a pas.
    gardent leurs valeurs par défaut, et la colonne du code personnel n'est
    plus lue depuis qu'un seul code sert à toute la soirée.
 2. **Pousse les commits**, puis redéploie chez Hostinger (section 3).
-3. Dans `/admin/soirees`, crée une soirée, compose-la, et **ajoute-toi par
-   l'onglet « À la main »**.
+3. Dans `/admin/soirees`, crée une soirée et compose-la — l'onglet
+   **« À la main »** permet de s'y ajouter soi-même.
+
+   > **Le crush time ne se compose plus depuis le back-office.** Son
+   > composeur n'est plus proposé : une soirée mène à ses participants. Une
+   > soirée qui a *déjà* joué garde son tableau de bord entier — code de la
+   > salle, QR, manches, bilan — affiché sous ses participants. Pour en
+   > ouvrir un nouveau, il faut écrire les lignes de
+   > `lil_crush_participants` à la main dans Supabase.
 4. Ouvre son Crush Time, appuie sur **« Ouvrir ce crush time »**, puis
    copie ton lien personnel avec le bouton **Lien**.
 5. Envoie-le-toi par mail, et ouvre-le **depuis ton iPhone**.

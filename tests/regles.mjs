@@ -24,6 +24,7 @@ execFileSync(
   'npx',
   ['tsc', 'src/lib/crush-regles.ts', 'src/lib/csv.ts', 'src/lib/groupes.ts', 'src/lib/manches.ts',
    'src/lib/questionnaire.ts', 'src/lib/matching.ts', 'src/lib/env.ts',
+   'src/lib/tranches.ts', 'src/lib/fichier-participants.ts',
    '--outDir', sortie, '--target', 'ES2022', '--module', 'esnext',
    '--moduleResolution', 'bundler', '--strict'],
   { stdio: 'inherit' },
@@ -53,6 +54,9 @@ writeFileSync(join(sortie, 'package.json'), '{ "type": "module" }');
 const { peutVoir, age, rang, nomManche, lienWhatsApp, instantDepuisParis, heureDeParis } = await import(join(sortie, 'crush-regles.js'));
 const { lireCsv, colonne } = await import(join(sortie, 'csv.js'));
 const { trouve, presque, sansAccent } = await import(join(sortie, 'groupes.js'));
+const { ageAu, bornes, classer, enveloppe, ordonner, ranger, trancheDepuisBornes, trancheLisible } =
+  await import(join(sortie, 'tranches.js'));
+const { lireLesAttendus } = await import(join(sortie, 'fichier-participants.js'));
 
 const gens = {
   femmeHetero: { id: '1', gender: 'femme', orientation: 'hetero' },
@@ -626,6 +630,203 @@ section('12. Le délai de réponse par défaut');
   if (avant === undefined) delete process.env.DELAI_REPONSE_MINUTES;
   else process.env.DELAI_REPONSE_MINUTES = avant;
   if (avantAncien !== undefined) process.env.DELAI_BIENVENUE_MINUTES = avantAncien;
+}
+
+/* ---------------------------------------------------------------- */
+section('13. Les tranches d’âge d’une soirée');
+
+{
+  // --- Lire et écrire une tranche ---------------------------------
+  const b = bornes('25_35');
+  b && b.min === 25 && b.max === 35
+    ? ok('« 25_35 » se lit comme deux bornes incluses')
+    : bad('bornes mal lues', JSON.stringify(b));
+
+  // Une tranche à l'envers passe la forme mais ne veut rien dire : la
+  // laisser passer rangerait silencieusement personne.
+  bornes('35_25') === null && bornes('17_25') === null && bornes('n’importe') === null
+    ? ok('une tranche à l’envers, trop jeune ou informe est refusée')
+    : bad('une tranche absurde est acceptée');
+
+  trancheDepuisBornes(26, 36) === '26_36' && trancheDepuisBornes(36, 26) === null
+    ? ok('deux âges se réécrivent en tranche, et pas dans le mauvais sens')
+    : bad('réécriture fautive', String(trancheDepuisBornes(26, 36)));
+
+  // La même écriture que le formulaire : une soirée et une candidature
+  // doivent se lire pareil à l'écran.
+  trancheLisible('25_35') === '25 - 35 ans' && trancheLisible('sais_pas') === 'sans préférence'
+    ? ok('une tranche s’affiche comme dans le formulaire')
+    : bad('affichage inattendu', trancheLisible('25_35'));
+
+  // --- Remettre dans l'ordre --------------------------------------
+  JSON.stringify(ordonner(['44_55', '18_25', '25_35', '25_35', 'sais_pas', 'bidon'])) ===
+  JSON.stringify(['18_25', '25_35', '44_55'])
+    ? ok('les tranches se rangent par âge, doublons et valeurs douteuses écartés')
+    : bad('ordre inattendu', JSON.stringify(ordonner(['44_55', '18_25', '25_35', '25_35'])));
+
+  const env1 = enveloppe(['25_35', '44_55']);
+  env1 && env1.min === 25 && env1.max === 55
+    ? ok('l’écart annoncé couvre toutes les tranches réunies')
+    : bad('enveloppe fautive', JSON.stringify(env1));
+
+  enveloppe([]) === null ? ok('aucune tranche, aucun écart') : bad('enveloppe sortie de rien');
+}
+
+{
+  // --- L'âge au soir de la soirée, pas celui d'aujourd'hui --------
+  // On compose des semaines avant : quelqu'un qui a 34 ans aujourd'hui
+  // peut en avoir 35 le soir même, et changer de colonne.
+  ageAu('1991-03-17', '2026-03-16') === 34 && ageAu('1991-03-17', '2026-03-17') === 35
+    ? ok('l’âge se compte au soir de la soirée, la veille d’un anniversaire comme le jour même')
+    : bad('âge mal compté', String(ageAu('1991-03-17', '2026-03-16')));
+
+  // Quatre ans de décalage : le calcul en millisecondes se trompe ici.
+  ageAu('1992-02-29', '2026-02-28') === 33
+    ? ok('un 29 février ne décale pas l’âge')
+    : bad('29 février mal compté', String(ageAu('1992-02-29', '2026-02-28')));
+
+  ageAu(null, '2026-03-17') === null && ageAu('', '2026-03-17') === null
+    ? ok('sans date de naissance, pas d’âge inventé')
+    : bad('un âge est sorti de nulle part');
+}
+
+{
+  // --- Le classement automatique ----------------------------------
+  const soiree = ['25_35', '34_45'];
+
+  classer({ age: 28 }, soiree).tranche === '25_35' &&
+  classer({ age: 41 }, soiree).tranche === '34_45'
+    ? ok('un âge sans ambiguïté tombe dans sa tranche')
+    : bad('classement fautif', JSON.stringify(classer({ age: 28 }, soiree)));
+
+  // 34 et 35 ans appartiennent aux deux tranches : le chevauchement est
+  // voulu, et c'est la réponse de la personne qui décide.
+  const demande = classer({ age: 34, declarees: ['34_45'] }, soiree);
+  demande.tranche === '34_45' && demande.motif === 'declaree'
+    ? ok('à 34 ans, la soirée que la personne a demandée l’emporte')
+    : bad('la réponse de la personne est ignorée', JSON.stringify(demande));
+
+  // Rien de demandé : le plus près du centre, pour ne pas faire de
+  // quelqu'un le plus jeune de onze ans d'une table.
+  const sansRien = classer({ age: 34 }, soiree);
+  sansRien.tranche === '25_35' && sansRien.motif === 'age'
+    ? ok('sans réponse, c’est la tranche dont on est le plus près du centre')
+    : bad('rangement au hasard', JSON.stringify(sansRien));
+
+  // L'âge décide, et lui seul : une réponse ne met pas quelqu'un de 41
+  // ans à la table des 25-35.
+  classer({ age: 41, declarees: ['25_35'] }, soiree).tranche === '34_45'
+    ? ok('une réponse ne peut pas contredire l’âge')
+    : bad('un âge hors tranche a suivi la réponse');
+
+  classer({ age: 19 }, soiree).motif === 'hors'
+    ? ok('un âge hors de toutes les tranches est signalé, pas rangé de force')
+    : bad('un âge hors tranche a été rangé quand même');
+
+  classer({ age: null }, soiree).motif === 'inconnu'
+    ? ok('un âge inconnu se dit, plutôt que de se deviner')
+    : bad('un âge inconnu a été rangé');
+
+  classer({ age: 30 }, []).motif === 'sans_tranche'
+    ? ok('une soirée sans tranche ne range personne')
+    : bad('rangement dans une soirée sans tranche');
+
+  // --- Le déplacement à la main -----------------------------------
+  const force = classer({ age: 28, forcee: '34_45' }, soiree);
+  force.tranche === '34_45' && force.motif === 'forcee'
+    ? ok('un déplacement à la main passe avant le calcul')
+    : bad('le déplacement à la main est perdu', JSON.stringify(force));
+
+  // La tranche a disparu de la soirée : le choix ne veut plus rien dire.
+  classer({ age: 28, forcee: '54_67' }, soiree).tranche === '25_35'
+    ? ok('un déplacement vers une tranche retirée rend la main au calcul')
+    : bad('un rangement périmé a été gardé');
+}
+
+{
+  // --- Les colonnes de l'écran ------------------------------------
+  const soiree = ['34_45', '18_25'];
+  const gens = [
+    { nom: 'Jeune', age: 20 },
+    { nom: 'Pile', age: 40 },
+    { nom: 'Trop âgé', age: 60 },
+    { nom: 'Sans âge', age: null },
+  ];
+  const cases = ranger(gens, soiree, (g) => ({ age: g.age }));
+
+  JSON.stringify(cases.map((c) => c.cle)) ===
+  JSON.stringify(['18_25', '34_45', 'hors', 'inconnu'])
+    ? ok('les colonnes vont de la plus jeune à la plus âgée, les deux cas à la main ensuite')
+    : bad('colonnes dans le désordre', JSON.stringify(cases.map((c) => c.cle)));
+
+  cases[0].gens.length === 1 && cases[2].gens[0].nom === 'Trop âgé' && cases[3].gens.length === 1
+    ? ok('personne ne disparaît : hors tranche et âge inconnu restent à l’écran')
+    : bad('des participants ont disparu', JSON.stringify(cases.map((c) => c.gens.length)));
+
+  // Une tranche annoncée où personne ne s'est inscrit est une
+  // information, pas un vide à masquer.
+  const vides = ranger([], ['25_35', '44_55'], () => ({ age: null }));
+  vides.length === 2 && vides.every((c) => c.gens.length === 0)
+    ? ok('une tranche annoncée reste affichée, même vide')
+    : bad('une tranche vide a été masquée', JSON.stringify(vides.map((c) => c.cle)));
+
+  // Sans tranche, une seule case : la soirée ne se découpe pas.
+  const dUnSeulTenant = ranger(gens, [], (g) => ({ age: g.age }));
+  dUnSeulTenant.length === 1 && dUnSeulTenant[0].gens.length === 4
+    ? ok('sans tranche, les participants s’affichent d’un seul tenant')
+    : bad('découpage inattendu', JSON.stringify(dUnSeulTenant.map((c) => c.cle)));
+}
+
+/* ---------------------------------------------------------------- */
+section('14. Lire un fichier de participants');
+
+{
+  // Le cas courant : une colonne d'adresses, et rien d'autre à exiger.
+  const simple = lireLesAttendus('Email\nmarie@exemple.fr\njean@exemple.fr\n');
+  simple.length === 2 && simple[0].email === 'marie@exemple.fr'
+    ? ok('une colonne d’adresses suffit')
+    : bad('adresses non lues', JSON.stringify(simple));
+
+  // On ne connaît pas le nom que la billetterie donnera à la colonne.
+  const billetterie = lireLesAttendus(
+    'Adresse e-mail de l’acheteur;Participant - Prénom;Nom\nZOE@Exemple.FR;Zoé;Martin\n',
+  );
+  billetterie[0]?.email === 'zoe@exemple.fr' && billetterie[0]?.first_name === 'Zoé'
+    ? ok('l’en-tête est reconnu au mot qu’il contient, et l’adresse ramenée en minuscules')
+    : bad('en-tête non reconnu', JSON.stringify(billetterie));
+
+  // Deux billets d'un même compte ne font pas deux participants.
+  const doublon = lireLesAttendus('Email\nmarie@exemple.fr\nMARIE@exemple.fr\n');
+  doublon.length === 1
+    ? ok('une adresse qui revient ne compte qu’une fois')
+    : bad('doublon conservé', String(doublon.length));
+
+  // Un export porte souvent une colonne « adresse » qui est l'adresse
+  // postale : sans arobase, ce n'est pas une adresse email.
+  const postale = lireLesAttendus('Nom,Adresse\nMartin,"12 rue Nationale, Lille"\n');
+  postale.length === 0
+    ? ok('une adresse postale n’est pas prise pour une adresse email')
+    : bad('une adresse postale a été lue comme un email', JSON.stringify(postale));
+
+  // Une date de naissance sert aux adresses qu'on ne connaît pas encore.
+  const dates = lireLesAttendus(
+    'Email;Date de naissance\na@x.fr;17/03/1991\nb@x.fr;1985-12-01\nc@x.fr;n’importe\n',
+  );
+  dates[0].birth_date === '1991-03-17' &&
+  dates[1].birth_date === '1985-12-01' &&
+  dates[2].birth_date === null
+    ? ok('une date de naissance se lit à la française comme à l’anglaise, et rien d’autre')
+    : bad('dates mal lues', JSON.stringify(dates.map((d) => d.birth_date)));
+
+  // Certains exports ne donnent qu'un âge.
+  const ages = lireLesAttendus('Email,Age\na@x.fr,34\nb@x.fr,12\nc@x.fr,trente\n');
+  ages[0].age_saisi === 34 && ages[1].age_saisi === null && ages[2].age_saisi === null
+    ? ok('un âge seul est repris, un âge impossible est écarté')
+    : bad('âges mal lus', JSON.stringify(ages.map((a) => a.age_saisi)));
+
+  lireLesAttendus('').length === 0 && lireLesAttendus('Nom\nMartin\n').length === 0
+    ? ok('un fichier vide ou sans adresse ne ramène rien')
+    : bad('un fichier sans adresse a ramené quelque chose');
 }
 
 /* ---------------------------------------------------------------- */

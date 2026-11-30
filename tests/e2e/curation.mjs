@@ -2106,207 +2106,24 @@ intrusion.status >= 400
 await fetch(`${FAKE}/__reset`, { method: 'POST' });
 
 /* ---------------------------------------------------------------- */
-section('17. Composer une soirée');
+section('17. Composer une soirée — déplacée en 24');
 
-const invites = [
-  ['Inès', 'femme', 'C'],
-  ['Camille', 'femme', 'A'],
-  ['Samir', 'homme', 'A'],
-  ['Thomas', 'homme', 'B'],
-];
-const fiches = await (
-  await fetch(`${FAKE}/rest/v1/lil_members`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
-    body: JSON.stringify(
-      invites.map(([prenom, genre, groupe]) => ({
-        first_name: prenom,
-        last_name: 'Invité',
-        email: `${prenom.toLowerCase()}.invite@example.com`,
-        gender: genre,
-        orientation: 'hetero',
-        city: 'Lille',
-        birth_date: '1994-01-01',
-        soiree_groups: groupe ? [groupe] : [],
-        status: 'valide',
-        consent_at: new Date().toISOString(),
-      })),
-    ),
-  })
-).json();
+// Cette section éprouvait le composeur du crush time : cocher des
+// candidatures, verser un CSV, poser les heures des trois manches. Le
+// crush time n'a plus lieu, et la page d'une soirée ne le propose plus —
+// elle mène aux participants.
+//
+// Composer une soirée veut désormais dire : verser le fichier de ses
+// inscrits, retrouver leurs profils, les ranger par tranche d'âge. C'est
+// la section 24 qui l'éprouve, plus complètement qu'ici — le filtre par
+// groupe, le compte femmes / hommes et l'ajout à la main y ont été
+// repris, un par un.
+//
+// Le composeur lui-même, `CrushComposer`, n'est plus monté nulle part. Il
+// reste dans le dépôt : une soirée déjà jouée garde son tableau de bord,
+// et c'est la section 18 qui l'éprouve encore.
+ok('le composeur du crush time n’est plus proposé : voir la section 24');
 
-const [soireeC] = await (
-  await fetch(`${FAKE}/rest/v1/lil_soirees`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
-    body: JSON.stringify({
-      nom: 'Soirée à composer',
-      age_min: 26,
-      age_max: 36,
-      date_soiree: '2026-10-18',
-      lieu: 'Un lieu, Lille',
-      publiee_at: new Date().toISOString(),
-    }),
-  })
-).json();
-
-await page.goto(`${BASE}/admin/soirees/${soireeC.id}`, { waitUntil: 'networkidle' });
-await page.waitForTimeout(600);
-
-(await page.locator('.adm-choix-ligne').count()) === invites.length
-  ? ok('les candidatures s’offrent à être cochées')
-  : bad('liste à cocher incomplète', String(await page.locator('.adm-choix-ligne').count()));
-
-// --- Le filtre par groupe ------------------------------------------
-await page.locator('.adm-tri-cases label[data-groupe="A"] input').check();
-await page.waitForTimeout(300);
-(await page.locator('.adm-choix-ligne').count()) === 2
-  ? ok('le filtre par groupe restreint la liste')
-  : bad('le filtre de groupe ne filtre pas', String(await page.locator('.adm-choix-ligne').count()));
-
-// Deux groupes à la fois : c'est le propre des cases.
-await page.locator('.adm-tri-cases label[data-groupe="C"] input').check();
-await page.waitForTimeout(300);
-(await page.locator('.adm-choix-ligne').count()) === 3
-  ? ok('cocher un second groupe élargit la liste')
-  : bad('les groupes ne se cumulent pas', String(await page.locator('.adm-choix-ligne').count()));
-
-await page.locator('.adm-tri-cases label[data-groupe="C"] input').uncheck();
-await page.waitForTimeout(300);
-
-// « Tout cocher » ne doit prendre que ce que le filtre laisse voir.
-await page.getByRole('button', { name: 'Tout cocher' }).click();
-await page.waitForTimeout(300);
-(await page.locator('.adm-choix-pied strong').innerText()) === '2'
-  ? ok('« tout cocher » s’arrête à ce que le filtre montre')
-  : bad('tout cocher déborde du filtre', await page.locator('.adm-choix-pied').innerText());
-
-// --- L'équilibre, sous les yeux -------------------------------------
-await page.locator('.adm-tri-cases label[data-groupe="A"] input').uncheck();
-await page.waitForTimeout(300);
-await page.locator('.adm-choix-ligne', { hasText: 'Inès' }).locator('input').check();
-
-(await page.locator('.adm-choix-pied').innerText()).includes('2 femmes · 1 homme')
-  ? ok('le compte femmes / hommes suit chaque case cochée')
-  : bad('équilibre non affiché', await page.locator('.adm-choix-pied').innerText());
-
-// --- Créer -----------------------------------------------------------
-await page.getByRole('button', { name: 'Créer le crush time' }).click();
-await jusqua(async () => {
-  const etat = await state();
-  return (
-    etat.crushParticipants.filter((p) => p.soiree_id === soireeC.id).length === 3 &&
-    etat.crushRounds.filter((r) => r.soiree_id === soireeC.id).length === 3
-  );
-});
-
-s = await state();
-const inscrits = s.crushParticipants.filter((p) => p.soiree_id === soireeC.id);
-inscrits.length === 3
-  ? ok('les 3 personnes cochées sont inscrites à la soirée')
-  : bad('inscriptions inattendues', String(inscrits.length));
-
-inscrits.every((p) => p.member_id && p.gender && p.jeton)
-  ? ok('chacune arrive avec son profil et son jeton d’accès')
-  : bad('participant incomplet', JSON.stringify(inscrits[0]));
-
-new Set(inscrits.map((p) => p.jeton)).size === inscrits.length
-  ? ok('les jetons sont tous différents')
-  : bad('deux participants partagent un jeton');
-
-s.crushRounds.filter((r) => r.soiree_id === soireeC.id).length === 3
-  ? ok('les trois manches sont posées')
-  : bad('manches manquantes');
-
-// L'heure annoncée est celle du mur de la salle. Le champ de saisie
-// n'emporte aucun fuseau : interprétée par le serveur, « 21:00 » devenait
-// 21 h UTC sur l'hébergement, soit 23 h à Lille — un décalage invisible
-// sur un poste français et bien réel une fois en ligne. On relit donc les
-// manches à l'heure de Paris, quel que soit le fuseau de cette machine.
-const aParis = (iso) =>
-  new Intl.DateTimeFormat('fr-FR', {
-    timeZone: 'Europe/Paris',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
-
-const horaires = s.crushRounds
-  .filter((r) => r.soiree_id === soireeC.id)
-  .sort((a, b) => a.numero - b.numero)
-  .map((r) => aParis(r.prevu_a));
-
-JSON.stringify(horaires) === JSON.stringify(['21:00', '22:30', '23:45'])
-  ? ok('et aux heures annoncées, lues à Lille et non dans le fuseau du serveur')
-  : bad('horaires décalés', horaires.join(', '));
-
-// --- Ajouter après coup ---------------------------------------------
-await page.waitForTimeout(400);
-(await page.locator('.adm-ajout').count()) === 1
-  ? ok('on peut encore ajouter quelqu’un après la création')
-  : bad('pas de porte pour un billet de dernière minute');
-
-await page.locator('.adm-ajout summary').click();
-await page.waitForTimeout(400);
-(await page.locator('.adm-choix-ligne[data-deja]').count()) === 3
-  ? ok('celles déjà de la soirée sont montrées, mais pas recochables')
-  : bad('les inscrites ne sont pas signalées', String(await page.locator('.adm-choix-ligne[data-deja]').count()));
-
-const jetonsAvant = new Map(inscrits.map((p) => [p.email, p.jeton]));
-await page.locator('.adm-choix-ligne:not([data-deja])').first().locator('input').check();
-await page.getByRole('button', { name: 'Ajouter à la soirée' }).click();
-await jusqua(
-  async () =>
-    (await state()).crushParticipants.filter((p) => p.soiree_id === soireeC.id).length === 4,
-);
-
-s = await state();
-const apresAjout = s.crushParticipants.filter((p) => p.soiree_id === soireeC.id);
-apresAjout.length === 4
-  ? ok('la quatrième personne rejoint la soirée')
-  : bad('ajout raté', String(apresAjout.length));
-
-apresAjout.every((p) => !jetonsAvant.has(p.email) || jetonsAvant.get(p.email) === p.jeton)
-  ? ok('et les jetons déjà distribués ne changent pas — les liens envoyés restent valables')
-  : bad('un jeton a changé : le lien déjà envoyé ne marche plus');
-
-// --- Quelqu'un qui n'est dans aucune liste --------------------------
-await page.getByRole('tab', { name: 'À la main' }).click();
-await page.waitForTimeout(300);
-(await page.locator('.adm-depot').count()) === 0
-  ? ok('le dépôt de fichier disparaît sous l’onglet « à la main »')
-  : bad('le volet CSV reste affiché sous un autre onglet');
-
-await page.fill('#main-email', 'organisateur@in-love.fr');
-await page.fill('#main-prenom', 'Rachid');
-await page.selectOption('#main-genre', 'homme');
-await page.getByRole('button', { name: 'Ajouter cette personne' }).click();
-await jusqua(async () =>
-  (await state()).crushParticipants.some((p) => p.email === 'organisateur@in-love.fr'),
-);
-
-s = await state();
-const ajoutMain = s.crushParticipants.find((p) => p.email === 'organisateur@in-love.fr');
-ajoutMain?.gender === 'homme' && ajoutMain?.first_name === 'Rachid' && ajoutMain?.jeton
-  ? ok('une personne absente de la billetterie et des candidatures peut être ajoutée')
-  : bad('ajout à la main raté', JSON.stringify(ajoutMain));
-
-// --- Un seul code, celui de la salle --------------------------------
-// Chacun avait le sien, reçu par mail : il fallait le retrouver dans sa
-// boîte, debout, en musique. Un seul code désormais, annoncé à voix haute,
-// et plus rien à dicter ligne par ligne.
-await page.waitForTimeout(400);
-const ligneRachid = page.locator('.adm-present', { hasText: 'Rachid' });
-(await ligneRachid.locator('.adm-present-code').count()) === 0
-  ? ok('plus de code par personne dans le tableau de bord')
-  : bad('un code personnel est encore affiché', await ligneRachid.innerText());
-
-(await ligneRachid.locator('button', { hasText: 'Lien' }).count()) === 0
-  ? ok('et plus de lien devant chaque profil : il ne sert plus')
-  : bad('le lien est encore affiché ligne par ligne');
-
-await fetch(`${FAKE}/__reset`, { method: 'POST' });
-
-/* ---------------------------------------------------------------- */
 section('18. Le crush time, côté participant');
 
 const [soireeCrush] = await (
@@ -4080,6 +3897,327 @@ for (const [quoi, motif] of attendus) {
     ? ok(`la fiche montre ${quoi}`)
     : bad(`la fiche ne montre pas ${quoi}`);
 }
+
+await fetch(`${FAKE}/__reset`, { method: 'POST' });
+
+/* ================================================================ */
+section('24. Composer une soirée : le fichier, les profils, les tranches');
+
+// Le crush time n'a plus lieu. Ce qui reste d'une soirée — et ce qui
+// servait déjà le plus — c'est la liste des gens attendus : on verse le
+// fichier de la billetterie, les adresses retrouvent leurs candidatures,
+// et chacun se range dans sa tranche d'âge.
+await fetch(`${FAKE}/__reset`, { method: 'POST' });
+
+// La soirée a lieu le 12 juin 2027 : les âges se comptent à cette date, et
+// non aujourd'hui. Les dates de naissance sont choisies pour tomber de
+// part et d'autre des bornes.
+const LE_SOIR = '2027-06-12';
+
+const inscrire = async (m) => {
+  const r = await fetch(`${FAKE}/rest/v1/lil_members`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+    body: JSON.stringify({
+      gender: 'femme',
+      consent_at: new Date().toISOString(),
+      form_version: 'complet',
+      status: 'valide',
+      tranches_age: [],
+      ...m,
+    }),
+  });
+  return (await r.json())[0];
+};
+
+await inscrire({ first_name: 'Inès', last_name: 'Dupont', email: 'ines@example.com', birth_date: '1997-01-10', city: 'Lille' });
+// 34 ans le soir de la soirée : les deux tranches lui vont, et c'est la
+// 34-45 qu'elle a demandée.
+await inscrire({ first_name: 'Karim', last_name: 'Ben Ali', email: 'karim@example.com', gender: 'homme', birth_date: '1993-05-05', tranches_age: ['34_45'] });
+// 33 ans — son anniversaire d'août n'est pas passé : la seule 25-35.
+await inscrire({ first_name: 'Lucie', last_name: 'Martin', email: 'lucie@example.com', birth_date: '1993-08-20' });
+await inscrire({ first_name: 'Marc', last_name: 'Durand', email: 'marc@example.com', gender: 'homme', birth_date: '1984-02-02' });
+// 22 ans : hors des deux tranches annoncées.
+await inscrire({ first_name: 'Nadia', last_name: 'Petit', email: 'nadia@example.com', birth_date: '2005-03-01' });
+// Omar est dans le fichier et nulle part ailleurs : un billet acheté par
+// quelqu'un qui n'a jamais rempli le formulaire.
+
+/* --- Enregistrer la soirée, avec ses tranches ------------------- */
+await page.goto(`${BASE}/admin/soirees`, { waitUntil: 'networkidle' });
+await page.fill('#soiree-nom', 'Soirée de juin');
+await page.fill('#soiree-date', LE_SOIR);
+await page.fill('#soiree-lieu', 'Un lieu, Lille');
+await page.locator('#soiree-tranche-25_35').check();
+await page.locator('#soiree-tranche-34_45').check();
+
+// Cocher les tranches remplit l'écart annoncé : les deux ne doivent pas
+// pouvoir se contredire dans le dos du curateur.
+(await page.inputValue('#soiree-ageMin')) === '25' && (await page.inputValue('#soiree-ageMax')) === '45'
+  ? ok('cocher deux tranches remplit l’écart annoncé')
+  : bad('écart non repris', `${await page.inputValue('#soiree-ageMin')}-${await page.inputValue('#soiree-ageMax')}`);
+
+/* --- Une tranche sur mesure ------------------------------------- */
+// Les soirées ne se tiennent pas toujours aux cinq du formulaire : la
+// première allait de 26 à 36 ans. On doit pouvoir écrire la sienne, et
+// elle doit rester là.
+await page.fill('#soiree-tranche-min', '38');
+await page.fill('#soiree-tranche-max', '52');
+await page.getByRole('button', { name: 'Ajouter' }).click();
+await jusqua(async () => (await page.locator('#soiree-tranche-38_52').count()) === 1);
+
+await page.locator('#soiree-tranche-38_52').isChecked()
+  ? ok('une tranche écrite à la main se pose cochée, sans geste de plus')
+  : bad('la tranche sur mesure n’est pas cochée');
+
+// Elle disparaissait au premier décochage, et il fallait la retaper.
+await page.locator('#soiree-tranche-38_52').uncheck();
+(await page.locator('#soiree-tranche-38_52').count()) === 1 &&
+!(await page.locator('#soiree-tranche-38_52').isChecked())
+  ? ok('décochée, elle reste à l’écran : on peut revenir sur un essai')
+  : bad('la tranche sur mesure a disparu au décochage');
+
+// Et elle ne s'en va que si on la retire exprès.
+await page.locator('label[data-sienne] .adm-tranche-retirer').click();
+await jusqua(async () => (await page.locator('#soiree-tranche-38_52').count()) === 0);
+(await page.locator('#soiree-tranche-38_52').count()) === 0
+  ? ok('et ne s’en va que retirée exprès')
+  : bad('la tranche sur mesure ne se retire pas');
+
+/* --- L'écart saisi à la main ne se fait pas écraser -------------- */
+// On annonce 26 à 36 ans en cochant la 25-35, pour retrouver qui l'a
+// demandée : l'écart tapé exprès ne doit pas suivre les cases.
+await page.fill('#soiree-ageMin', '26');
+await page.fill('#soiree-ageMax', '36');
+await page.locator('#soiree-tranche-44_55').check();
+await page.waitForTimeout(250);
+
+(await page.inputValue('#soiree-ageMin')) === '26' && (await page.inputValue('#soiree-ageMax')) === '36'
+  ? ok('un écart saisi à la main ne se fait pas écraser par une case cochée')
+  : bad('l’écart saisi a été écrasé', `${await page.inputValue('#soiree-ageMin')}-${await page.inputValue('#soiree-ageMax')}`);
+
+// On revient au découpage voulu pour la suite de la section.
+await page.locator('#soiree-tranche-44_55').uncheck();
+
+await page.getByRole('button', { name: 'Enregistrer la soirée' }).click();
+await jusqua(async () => (await state()).soirees.length === 1);
+
+const soireeJuin = (await state()).soirees[0];
+JSON.stringify(soireeJuin?.tranches) === JSON.stringify(['25_35', '34_45'])
+  ? ok('la soirée garde ses tranches, rangées par âge')
+  : bad('tranches non enregistrées', JSON.stringify(soireeJuin?.tranches));
+
+(await state()).sent.length === 0
+  ? ok('et toujours aucun email : enregistrer une soirée ne prévient personne')
+  : bad('des emails sont partis', String((await state()).sent.length));
+
+/* --- Verser le fichier ------------------------------------------ */
+await page.goto(`${BASE}/admin/soirees/${soireeJuin.id}`, { waitUntil: 'networkidle' });
+await page.setInputFiles('.adm-depot input[type=file]', fixture('participants.csv'));
+await page.getByRole('button', { name: 'Ajouter à la soirée' }).click();
+
+await jusqua(async () => (await state()).participants.length === 6);
+const verses = (await state()).participants;
+verses.length === 6
+  ? ok('six participants pour sept lignes : l’adresse qui revient ne compte qu’une fois')
+  : bad('import fautif', String(verses.length));
+
+verses.filter((p) => p.member_id).length === 5
+  ? ok('cinq adresses sur six ont retrouvé leur candidature')
+  : bad('rapprochement incomplet', String(verses.filter((p) => p.member_id).length));
+
+verses.find((p) => p.email === 'ines@example.com')
+  ? ok('une adresse en majuscules dans le fichier est ramenée en minuscules')
+  : bad('adresse non normalisée', JSON.stringify(verses.map((p) => p.email)));
+
+const compteRendu = (await page.locator('.adm-feedback').first().innerText().catch(() => '')) || '';
+/6 participants? ajouté/.test(compteRendu) && /1 adresse inconnue/.test(compteRendu)
+  ? ok('le compte rendu dit ce qui est entré, et ce qu’il n’a pas reconnu')
+  : bad('compte rendu muet', compteRendu.replace(/\n+/g, ' | '));
+
+/* --- Le rangement par tranche ---------------------------------- */
+await jusqua(async () => (await page.locator('.adm-part-case').count()) >= 4);
+
+const colonne = async (titre) => {
+  const bloc = page.locator('.adm-part-case', { has: page.locator(`h3:text-is("${titre}")`) });
+  return ((await bloc.innerText().catch(() => '')) || '').replace(/\n+/g, ' | ');
+};
+
+const titres = await page.locator('.adm-part-case h3').allInnerTexts();
+JSON.stringify(titres) ===
+JSON.stringify(['25 - 35 ans', '34 - 45 ans', 'Hors des tranches annoncées', 'Âge inconnu'])
+  ? ok('les colonnes vont de la plus jeune à la plus âgée, les deux cas à la main ensuite')
+  : bad('colonnes inattendues', JSON.stringify(titres));
+
+const jeunes = await colonne('25 - 35 ans');
+/Inès/.test(jeunes) && /Lucie/.test(jeunes) && !/Karim/.test(jeunes) && !/Marc/.test(jeunes)
+  ? ok('la tranche 25-35 réunit celles dont l’âge y tombe')
+  : bad('rangement 25-35 fautif', jeunes);
+
+// 33 ans et non 34 : son anniversaire d'août n'est pas encore passé le
+// soir de la soirée. C'est ce qui la garde dans la 25-35.
+/Lucie[\s\S]{0,80}33 ans/.test(jeunes)
+  ? ok('l’âge est compté au soir de la soirée, pas au jour de l’import')
+  : bad('âge compté à la mauvaise date', jeunes);
+
+const aines = await colonne('34 - 45 ans');
+/Karim/.test(aines) && /Marc/.test(aines)
+  ? ok('et la 34-45 ceux dont l’âge y tombe')
+  : bad('rangement 34-45 fautif', aines);
+
+// Karim a 34 ans : les deux tranches lui allaient. C'est la soirée qu'il
+// a demandée dans le formulaire qui a décidé.
+/Karim[\s\S]{0,160}soirée demandée/i.test(aines)
+  ? ok('à 34 ans, c’est la soirée demandée qui tranche, et l’écran le dit')
+  : bad('le chevauchement n’est pas expliqué', aines);
+
+const dehors = await colonne('Hors des tranches annoncées');
+/Nadia/.test(dehors)
+  ? ok('celle dont l’âge ne tombe nulle part reste à l’écran, signalée')
+  : bad('un participant a disparu', dehors);
+
+const sansAge = await colonne('Âge inconnu');
+/Omar/.test(sansAge) && /sans candidature/i.test(sansAge)
+  ? ok('et celui qu’aucune candidature ne connaît aussi, avec son étiquette')
+  : bad('l’adresse inconnue a disparu', sansAge);
+
+// Le profil retrouvé, et non ce que le fichier disait : la photo, la
+// ville et le lien vers la fiche viennent de la candidature.
+/Lille/.test(jeunes)
+  ? ok('le profil retrouvé apporte ce que le fichier ne portait pas')
+  : bad('la ville de la candidature n’est pas affichée', jeunes);
+
+(await page.locator('.adm-part-nom a[href^="/admin/"]').count()) === 5
+  ? ok('chaque participant retrouvé renvoie à sa fiche')
+  : bad('liens vers les fiches manquants', String(await page.locator('.adm-part-nom a[href^="/admin/"]').count()));
+
+/* --- Cocher dans la liste --------------------------------------- */
+// L'autre porte : on a trié les candidatures en groupes, on sait qui on
+// veut voir ensemble, et il n'y a pas de fichier à verser. Reprise de
+// l'ancienne section 17, qui éprouvait le composeur du crush time.
+await inscrire({ first_name: 'Paul', last_name: 'Simon', email: 'paul@example.com', gender: 'homme', birth_date: '1990-04-04', soiree_groups: ['A'] });
+await inscrire({ first_name: 'Rose', last_name: 'Blanc', email: 'rose@example.com', birth_date: '1996-09-09', soiree_groups: ['B'] });
+
+await page.goto(`${BASE}/admin/soirees/${soireeJuin.id}`, { waitUntil: 'networkidle' });
+await page.getByRole('tab', { name: 'Cocher dans la liste' }).click();
+await jusqua(async () => (await page.locator('.adm-choix-ligne').count()) === 7);
+
+(await page.locator('.adm-choix-ligne').count()) === 7
+  ? ok('les candidatures s’offrent à être cochées')
+  : bad('liste à cocher incomplète', String(await page.locator('.adm-choix-ligne').count()));
+
+// Celles déjà attendues se voient, sans pouvoir se recocher : la liste
+// reste complète, mais il n'y a rien à y faire.
+(await page.locator('.adm-choix-ligne[data-deja]').count()) === 5 &&
+(await page.locator('.adm-choix-ligne input:disabled').count()) === 5
+  ? ok('celles déjà dans la soirée restent visibles, et ne se recochent pas')
+  : bad('les présents ne sont pas marqués', String(await page.locator('.adm-choix-ligne[data-deja]').count()));
+
+await page.locator('.adm-tri-cases label[data-groupe="A"] input').check();
+await jusqua(async () => (await page.locator('.adm-choix-ligne').count()) === 1);
+(await page.locator('.adm-choix-ligne').count()) === 1
+  ? ok('le filtre par groupe restreint la liste')
+  : bad('le filtre de groupe ne filtre pas', String(await page.locator('.adm-choix-ligne').count()));
+
+await page.locator('.adm-choix-ligne input:not(:disabled)').first().check();
+await page.locator('.adm-tri-cases label[data-groupe="A"] input').uncheck();
+await page.locator('.adm-tri-cases label[data-groupe="B"] input').check();
+await jusqua(async () => (await page.locator('.adm-choix-ligne').count()) === 1);
+await page.locator('.adm-choix-ligne input:not(:disabled)').first().check();
+
+// Le compte reste sous les yeux pendant qu'on coche : une soirée à trente
+// hommes et cinq femmes ne se rattrape pas sur place.
+const compte = await page.locator('.adm-choix-compte').innerText();
+/2 personnes/.test(compte) && /1 femme/.test(compte) && /1 homme/.test(compte)
+  ? ok('le compte femmes / hommes reste sous les yeux pendant qu’on coche')
+  : bad('compte absent', compte.replace(/\n+/g, ' | '));
+
+await page.getByRole('button', { name: 'Ajouter à la soirée' }).click();
+await jusqua(async () => (await state()).participants.length === 8);
+(await state()).participants.length === 8
+  ? ok('les candidatures cochées entrent dans la soirée')
+  : bad('ajout par la liste raté', String((await state()).participants.length));
+
+/* --- À la main -------------------------------------------------- */
+// L'organisateur qui se met lui-même dans sa soirée, une place payée à la
+// porte : il y a toujours un cas que ni le fichier ni les candidatures ne
+// connaissent.
+await page.getByRole('tab', { name: 'À la main' }).click();
+await page.fill('#part-email', 'rachid@example.com');
+await page.fill('#part-prenom', 'Rachid');
+await page.fill('#part-naissance', '1988-07-07');
+await page.getByRole('button', { name: 'Ajouter cette personne' }).click();
+
+await jusqua(async () => (await state()).participants.length === 9);
+const aLaMain = (await state()).participants.find((p) => p.email === 'rachid@example.com');
+aLaMain?.source === 'main' && aLaMain?.birth_date === '1988-07-07'
+  ? ok('une personne absente du fichier et des candidatures peut être ajoutée')
+  : bad('ajout à la main raté', JSON.stringify(aLaMain ?? null));
+
+// 38 ans le soir de la soirée : il tombe dans la 34-45 comme n'importe
+// quel participant, sans candidature pour le dire.
+await jusqua(async () => /Rachid/.test(await colonne('34 - 45 ans')));
+/Rachid/.test(await colonne('34 - 45 ans'))
+  ? ok('et il se range sur son âge comme les autres, sans candidature')
+  : bad('la personne ajoutée à la main n’est pas rangée', await colonne('34 - 45 ans'));
+
+/* --- Reverser le même fichier ----------------------------------- */
+await page.getByRole('tab', { name: 'Importer un CSV' }).click();
+await page.setInputFiles('.adm-depot input[type=file]', fixture('participants.csv'));
+await page.getByRole('button', { name: 'Ajouter à la soirée' }).click();
+await page.waitForTimeout(800);
+
+(await state()).participants.length === 9
+  ? ok('reverser le même fichier n’ajoute personne deux fois')
+  : bad('doublons créés', String((await state()).participants.length));
+
+/* --- Élargir le découpage --------------------------------------- */
+// On verse le fichier, on voit que quelqu'un tombe dehors, on élargit.
+// Personne ne doit avoir à réimporter quoi que ce soit.
+await page.goto(`${BASE}/admin/soirees/${soireeJuin.id}`, { waitUntil: 'networkidle' });
+await page.locator('#soiree-decoupe-18_25').check();
+await page.getByRole('button', { name: 'Enregistrer le découpage' }).click();
+
+await jusqua(async () =>
+  ((await page.locator('.adm-part-case h3').allInnerTexts()).join('|') || '').includes('18 - 25'),
+);
+
+const apresElargissement = await page.locator('.adm-part-case h3').allInnerTexts();
+apresElargissement[0] === '18 - 25 ans' && !apresElargissement.includes('Hors des tranches annoncées')
+  ? ok('élargir le découpage rerange tout le monde, sans rien réimporter')
+  : bad('le rerangement n’a pas eu lieu', JSON.stringify(apresElargissement));
+
+/Nadia/.test(await colonne('18 - 25 ans'))
+  ? ok('et celle qui tombait dehors a trouvé sa colonne')
+  : bad('le participant hors tranche n’a pas bougé', await colonne('18 - 25 ans'));
+
+/* --- Déplacer quelqu'un à la main ------------------------------- */
+// Les tranches se chevauchent exprès : le calcul propose, le curateur
+// décide, et son choix ne doit pas se faire recalculer au rechargement.
+const ligneKarim = page.locator('.adm-part', { hasText: 'Karim' }).first();
+await ligneKarim.locator('select').selectOption('25_35');
+await jusqua(async () => /Karim/.test(await colonne('25 - 35 ans')));
+
+await page.reload({ waitUntil: 'networkidle' });
+await jusqua(async () => (await page.locator('.adm-part-case').count()) >= 3);
+
+const apresDeplacement = await colonne('25 - 35 ans');
+/Karim[\s\S]{0,160}déplacé à la main/i.test(apresDeplacement)
+  ? ok('un déplacement à la main tient au rechargement, et se dit')
+  : bad('le déplacement est perdu', apresDeplacement);
+
+/* --- Retirer quelqu'un ------------------------------------------ */
+page.once('dialog', (d) => d.accept());
+await page.locator('.adm-part', { hasText: 'Omar' }).first().locator('.adm-part-retirer').click();
+await jusqua(async () => (await state()).participants.length === 8);
+
+(await state()).participants.some((p) => p.email === 'omar@example.com')
+  ? bad('le participant retiré est toujours là')
+  : ok('retirer quelqu’un l’enlève vraiment de la soirée');
+
+/* --- Rien n'est parti ------------------------------------------- */
+(await state()).sent.length === 0 && (await state()).emails.length === 0
+  ? ok('et d’un bout à l’autre, aucun email : composer une soirée ne prévient personne')
+  : bad('des emails sont partis', JSON.stringify((await state()).sent.map((m) => m.subject)));
 
 await fetch(`${FAKE}/__reset`, { method: 'POST' });
 

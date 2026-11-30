@@ -21,22 +21,13 @@
  * se lit tout seul. Ajouter une soirée au formulaire suffit donc à la
  * rendre filtrable, sans toucher à ce fichier — et sans le faire dépendre
  * des questions, qu'il n'a par ailleurs aucune raison de connaître.
+ *
+ * La lecture et la validation vivent dans `tranches.ts`, avec le rangement
+ * des participants : le filtre de la liste et les colonnes d'une soirée
+ * doivent découper les âges exactement pareil, sinon une candidature
+ * trouvée par le filtre se retrouve rangée ailleurs le soir même.
  */
-const FORME_TRANCHE = /^\d{2}_\d{2}$/;
-
-/** « Je ne sais pas » est une réponse, et donc un filtre : ce sont les
-    gens à rappeler pour en décider avec eux. */
-const TRANCHE_INDECIS = 'sais_pas';
-
-function trancheValide(valeur: string): boolean {
-  return FORME_TRANCHE.test(valeur) || valeur === TRANCHE_INDECIS;
-}
-
-function trancheLisible(valeur: string): string {
-  if (valeur === TRANCHE_INDECIS) return 'sans préférence';
-  const [debut, fin] = valeur.split('_');
-  return `${debut}-${fin} ans`;
-}
+import { trancheLisible, trancheValide } from './tranches';
 
 export const GROUPES = ['A', 'B', 'C', 'D', 'G', 'R', 'S'] as const;
 export type Groupe = (typeof GROUPES)[number];

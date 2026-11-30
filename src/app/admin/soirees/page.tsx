@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { PublierSoiree } from '@/components/admin/PublierSoiree';
 import { formatDate, formatDateTime } from '@/lib/libelles';
 import { cheptel, listerSoirees, type SoireeRow } from '@/lib/soirees';
+import { compterParSoiree } from '@/lib/participants';
+import { ordonner, trancheLisible } from '@/lib/tranches';
 import { SupprimerSoiree } from '@/components/admin/SupprimerSoiree';
 
 export const dynamic = 'force-dynamic';
@@ -10,13 +12,18 @@ export const dynamic = 'force-dynamic';
 export default async function SoireesPage() {
   let soirees: SoireeRow[] = [];
   let charges: Record<string, { participants: number; matchs: number }> = {};
+  let attendus: Record<string, number> = {};
   let indisponible: string | null = null;
 
   try {
     soirees = await listerSoirees();
     // Ce que chaque soirée emporterait : compté ici pour que la demande de
     // confirmation sache quoi annoncer, sans aller-retour au moment du clic.
-    charges = await cheptel(soirees.map((s) => s.id));
+    // Et combien de gens y sont attendus, qui est ce qu'on vient lire.
+    [charges, attendus] = await Promise.all([
+      cheptel(soirees.map((s) => s.id)),
+      compterParSoiree(soirees.map((s) => s.id)),
+    ]);
   } catch (cause) {
     indisponible = cause instanceof Error ? cause.message : String(cause);
   }
@@ -26,8 +33,9 @@ export default async function SoireesPage() {
       <p className="adm-eyebrow">Espace curation</p>
       <h1 className="adm-title">Soirées</h1>
       <p className="adm-sub">
-        Une date, un lieu, une classe d’âge. Aucun email n’est envoyé : les tables se composent à
-        partir des groupes.
+        Une date, un lieu, les tranches d’âge concernées. Ouvre une soirée pour y verser le fichier
+        de ses participants : les adresses retrouvent leurs candidatures, et chacun se range dans
+        sa tranche. Aucun email n’est envoyé.
       </p>
 
       {indisponible ? (
@@ -69,14 +77,24 @@ export default async function SoireesPage() {
                       {s.heure && ` à ${s.heure.slice(0, 5).replace(':', 'h')}`} · {s.lieu} ·{' '}
                       {s.age_min}-{s.age_max} ans
                     </p>
+                    {ordonner(s.tranches ?? []).length > 0 && (
+                      <p className="adm-soiree-tranches">
+                        {ordonner(s.tranches ?? []).map((t) => (
+                          <span className="adm-tag" key={t}>
+                            {trancheLisible(t)}
+                          </span>
+                        ))}
+                      </p>
+                    )}
                     <p className="adm-hint" style={{ margin: '8px 0 0' }}>
                       Enregistrée {formatDateTime(s.publiee_at)}
-                      {(charges[s.id]?.participants ?? 0) > 0 &&
-                        ` · ${charges[s.id].participants} participants`}
+                      {(attendus[s.id] ?? 0) > 0 &&
+                        ` · ${attendus[s.id]} participant${attendus[s.id] > 1 ? 's' : ''}`}
                     </p>
-                    {/* En cours, ce bouton est celui qu'on cherche des yeux
-                        un soir de soirée : il ne doit pas ressembler aux
-                        autres. */}
+                    {/* Un crush time encore ouvert est ce qu'on cherche des
+                        yeux un soir de soirée : ce bouton-là ne doit pas
+                        ressembler aux autres. Le reste du temps, il mène
+                        simplement aux participants. */}
                     <Link
                       href={`/admin/soirees/${s.id}`}
                       className={`adm-btn adm-crush-lien${s.crush_actif ? ' adm-btn-yes' : ''}`}
@@ -85,7 +103,11 @@ export default async function SoireesPage() {
                       {s.crush_actif && (
                         <span className="adm-pastille-vive" aria-hidden="true" />
                       )}
-                      Crush Time{s.crush_actif ? ' en cours' : ''}
+                      {s.crush_actif
+                        ? 'Crush Time en cours'
+                        : (attendus[s.id] ?? 0) > 0
+                          ? 'Les participants'
+                          : 'Composer la soirée'}
                     </Link>
                   </div>
                 ))

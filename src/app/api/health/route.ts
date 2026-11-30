@@ -138,6 +138,12 @@ const MIGRATIONS: {
     colonne: 'soiree_groups',
     sans: 'les groupes de composition ne s’affichent plus et ne s’enregistrent pas',
   },
+  {
+    fichier: '28_soirees_participants.sql',
+    table: 'lil_soiree_participants',
+    colonne: 'email',
+    sans: 'une soirée ne peut pas se composer : aucune liste de participants ne s’enregistre, et le fichier de la billetterie n’a nulle part où aller',
+  },
 ];
 
 /** Ce que la base ne connaît pas encore. */

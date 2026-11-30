@@ -19,6 +19,7 @@ const tables = {
   lil_reviews: [],
   lil_emails: [],
   lil_soirees: [],
+  lil_soiree_participants: [],
   lil_crush_participants: [],
   lil_crush_rounds: [],
   lil_crush_likes: [],
@@ -659,6 +660,9 @@ async function traiter(req, res) {
         tables.lil_crush_participants = tables.lil_crush_participants.filter(
           (p) => !ids.has(p.soiree_id),
         );
+        tables.lil_soiree_participants = tables.lil_soiree_participants.filter(
+          (p) => !ids.has(p.soiree_id),
+        );
         // « on delete set null » pour les emails : leur trace reste.
         for (const email of tables.lil_emails) {
           if (ids.has(email.soiree_id)) email.soiree_id = null;
@@ -692,6 +696,7 @@ async function traiter(req, res) {
       members: tables.lil_members,
       emails: tables.lil_emails,
       soirees: tables.lil_soirees,
+      participants: tables.lil_soiree_participants,
       crushParticipants: tables.lil_crush_participants,
       crushRounds: tables.lil_crush_rounds,
       crushLikes: tables.lil_crush_likes,
@@ -714,6 +719,7 @@ async function traiter(req, res) {
     tables.lil_reviews = [];
     tables.lil_emails = [];
     tables.lil_soirees = [];
+    tables.lil_soiree_participants = [];
     tables.lil_crush_participants = [];
     tables.lil_crush_rounds = [];
     tables.lil_crush_likes = [];
