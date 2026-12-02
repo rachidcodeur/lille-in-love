@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // libheif charge son décodeur WASM depuis Node, sans transformation Webpack.
+  serverExternalPackages: ['heic-convert'],
   // Deux serveurs Next qui partagent le même dossier de build se corrompent
   // l'un l'autre : les tests s'en donnent donc un bien à eux. En temps
   // normal, la variable est absente et rien ne change.

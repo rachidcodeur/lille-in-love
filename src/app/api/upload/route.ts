@@ -84,7 +84,9 @@ export async function POST(request: Request) {
   let prepared: Awaited<ReturnType<typeof preparePhoto>>;
   try {
     prepared = await preparePhoto(bytes);
-  } catch {
+  } catch (error) {
+    const code = error instanceof Error && error.message === 'HEIC_DECODE' ? 'HEIC_DECODE' : 'DECODE';
+    console.warn('[photo-upload]', { code, bytes: file.size, format: format.mimeType });
     return NextResponse.json(
       { error: 'Cette photo ne peut pas être lue. Essaie une autre photo ou exporte-la en JPG.' },
       { status: 415, headers: cors },
@@ -103,7 +105,7 @@ export async function POST(request: Request) {
     .upload(path, prepared.bytes, { contentType: prepared.mimeType, upsert: false });
 
   if (error) {
-    console.error('[upload] échec du dépôt', error.message);
+    console.error('[photo-upload]', { code: 'STORAGE', status: 'statusCode' in error ? error.statusCode : undefined });
     return NextResponse.json(
       { error: 'L’envoi de la photo a échoué. Réessaie.' },
       { status: 502, headers: cors },

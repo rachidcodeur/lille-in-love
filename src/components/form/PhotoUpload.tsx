@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
+import { photoTimeout } from '@/lib/photo-timeout';
 import { decoder, estHeic, versJpeg } from '@/lib/heic';
 import { formatDe } from '@/lib/format-image';
 import { PHOTO_INPUT_MAX_BYTES, PHOTO_FORMATS } from '@/lib/photo-limits';
@@ -94,9 +95,23 @@ export function PhotoUpload({ apiBase, photos, max, onChange, error }: Props) {
         commit(latest.current.map((p) => (p.key === key ? { ...p, ...update } : p)));
       };
 
+      let stage = 'preparation';
+      const report = (code: string) => {
+        void fetch(`${apiBase}/api/upload/diagnostic`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stage, code, bytes: file.size, mime: file.type.slice(0, 80),
+            device: /iPhone|iPad/i.test(navigator.userAgent) ? 'ios' : /Android/i.test(navigator.userAgent) ? 'android' : 'other' })
+        }).catch(() => {});
+      };
       try {
         if (!latest.current.some((p) => p.key === key)) return;
-        const prepared = await preparer(file);
+        const prepared = await photoTimeout(preparer(file), 30_000, 'PREPARATION_TIMEOUT').catch((error) => {
+          if (error instanceof Error && error.message === 'PREPARATION_TIMEOUT') {
+            report('PREPARATION_TIMEOUT');
+            return file; // Le serveur prend le relais, sans bloquer les autres photos.
+          }
+          throw error;
+        });
+        stage = 'upload';
         if (!latest.current.some((p) => p.key === key)) return;
 
         // La vignette montrait le fichier d'origine : un HEIC n'y apparaît
@@ -119,20 +134,16 @@ export function PhotoUpload({ apiBase, photos, max, onChange, error }: Props) {
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), 120_000);
         let response: Response;
+        let payload: { path?: string; mimeType?: string; sizeBytes?: number; previewUrl?: string; error?: string };
         try {
           response = await fetch(`${apiBase}/api/upload`, { method: 'POST', body, signal: controller.signal });
+          payload = await response.json().catch(() => ({}));
         } finally {
           window.clearTimeout(timeout);
         }
-        const payload = (await response.json().catch(() => ({}))) as {
-          path?: string;
-          mimeType?: string;
-          sizeBytes?: number;
-          previewUrl?: string;
-          error?: string;
-        };
 
         if (!response.ok || !payload.path) {
+          report(`HTTP_${response.status}`);
           patch({ status: 'echec', error: payload.error ?? (response.status === 413
             ? 'Le serveur refuse le poids de cette photo. Essaie une version plus légère.'
             : 'Envoi impossible pour le moment. Réessaie.') });
@@ -149,8 +160,12 @@ export function PhotoUpload({ apiBase, photos, max, onChange, error }: Props) {
         });
         if (payload.previewUrl && previousPreview) URL.revokeObjectURL(previousPreview);
         originals.current.delete(key);
-      } catch {
-        patch({ status: 'echec', error: 'Connexion interrompue. Réessaie.' });
+      } catch (error) {
+        const timeout = error instanceof Error && error.name === 'AbortError';
+        report(timeout ? 'UPLOAD_TIMEOUT' : 'NETWORK');
+        patch({ status: 'echec', error: timeout
+          ? 'L’envoi prend trop de temps. Vérifie ta connexion, puis réessaie avec une photo plus légère.'
+          : 'Connexion interrompue. Vérifie ton réseau puis appuie sur Réessayer.' });
       }
     },
     [apiBase, commit],
