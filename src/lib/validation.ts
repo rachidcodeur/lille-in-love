@@ -109,6 +109,8 @@ export const inscriptionSchema = z
       errorMap: () => ({ message: 'Il faut accepter le règlement pour continuer' }),
     }),
 
+    photoUploadFailed: z.boolean().optional(),
+
     /** Chemins renvoyés par /api/upload, pas les fichiers eux-mêmes. */
     photos: z
       .array(
@@ -118,7 +120,6 @@ export const inscriptionSchema = z
           sizeBytes: z.number().int().nonnegative().optional(),
         }),
       )
-      .min(1, 'Ajoute au moins une photo')
       .max(3, '3 photos maximum'),
 
     /** Anti-robot — voir HONEYPOT_FIELDS. */
@@ -132,6 +133,9 @@ export const inscriptionSchema = z
     source: optionalText(200),
   })
   .superRefine((data, ctx) => {
+    if (!data.photos.length && data.photoUploadFailed !== true) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['photos'], message: 'Ajoute au moins une photo' });
+    }
     // « Autre » coché sans précision : on veut savoir quoi.
     if (data.interests.includes('autre') && !data.interestsOther) {
       ctx.addIssue({
@@ -180,6 +184,8 @@ export const inscriptionCourteSchema = z.object({
     errorMap: () => ({ message: 'Il faut accepter le règlement pour continuer' }),
   }),
 
+  photoUploadFailed: z.boolean().optional(),
+
   photos: z
     .array(
       z.object({
@@ -188,7 +194,6 @@ export const inscriptionCourteSchema = z.object({
         sizeBytes: z.number().int().nonnegative().optional(),
       }),
     )
-    .min(1, 'Ajoute au moins une photo')
     .max(3, '3 photos maximum'),
 
   lil_ref_url: z.string().max(0).optional(),
@@ -197,6 +202,10 @@ export const inscriptionCourteSchema = z.object({
 
   elapsedMs: z.number().int().nonnegative().optional(),
   source: optionalText(200),
+}).superRefine((data, ctx) => {
+  if (!data.photos.length && data.photoUploadFailed !== true) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['photos'], message: 'Ajoute au moins une photo' });
+  }
 });
 
 export type InscriptionCourteInput = z.infer<typeof inscriptionCourteSchema>;

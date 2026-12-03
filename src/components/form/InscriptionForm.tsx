@@ -52,7 +52,7 @@ function validateStep(step: Step, values: Values): Errors {
     if (field.type === 'photos') {
       const photos = (value as UploadedPhoto[]) ?? [];
       const ready = photos.filter((p) => p.status === 'pret');
-      if (ready.length === 0) {
+      if (ready.length === 0 && values.photoUploadFailed !== true) {
         errors[field.name] = photos.some((p) => p.status === 'envoi')
           ? 'Patiente une seconde, l’envoi se termine.'
           : 'Ajoute au moins une photo.';
@@ -188,7 +188,7 @@ export default function InscriptionForm({ apiBase = '', version = 'complet', reg
         if (typeof parsed.startedAt === 'number' && parsed.startedAt <= Date.now()) {
           startedAt.current = parsed.startedAt;
         }
-        if (parsed.values) setValues({ ...INITIAL, ...parsed.values, photos: [] });
+        if (parsed.values) setValues({ ...INITIAL, ...parsed.values, photos: [], photoUploadFailed: false });
         // On ne restaure pas l'étape des photos : elles ne sont pas persistées.
         if (typeof parsed.index === 'number') {
           // Les photos ne sont pas conservées : on ne renvoie jamais la
@@ -206,7 +206,7 @@ export default function InscriptionForm({ apiBase = '', version = 'complet', reg
   useEffect(() => {
     if (done) return;
     try {
-      const { photos: _photos, ...persistable } = values;
+      const { photos: _photos, photoUploadFailed: _photoUploadFailed, ...persistable } = values;
       localStorage.setItem(
         DRAFT_KEY,
         JSON.stringify({ values: persistable, index, startedAt: startedAt.current }),
@@ -299,6 +299,7 @@ export default function InscriptionForm({ apiBase = '', version = 'complet', reg
   }, []);
 
   async function submit() {
+    const values = valuesRef.current;
     const stepErrors = validateStep(step, valuesRef.current);
     if (!consentementImplicite && valuesRef.current.consent !== true) {
       stepErrors.consent = 'Il faut accepter le règlement pour envoyer';
@@ -565,14 +566,31 @@ export default function InscriptionForm({ apiBase = '', version = 'complet', reg
           <div className="lil-fields">
             {step.fields.filter((field) => isVisible(field, values)).map((field) =>
               field.type === 'photos' ? (
+                <div key={field.name}>
                 <PhotoUpload
-                  key={field.name}
                   apiBase={apiBase}
                   max={field.max ?? 3}
                   photos={(values.photos as UploadedPhoto[]) ?? []}
                   error={errors[field.name]}
-                  onChange={(photos) => setValue('photos', photos)}
+                  onChange={(photos) => {
+                    setValue('photos', photos);
+                    if (photos.some(p => p.status === 'pret')) setValue('photoUploadFailed', false);
+                  }}
                 />
+                {((values.photos as UploadedPhoto[]) ?? []).some(p => p.status === 'echec') &&
+                  !((values.photos as UploadedPhoto[]) ?? []).some(p => p.status === 'pret' || p.status === 'envoi') && (
+                  <div role="status" style={{ marginTop: 16 }}>
+                    <p>Tu rencontres un problème avec ta photo ? Tu peux poursuivre ton inscription sans photo.</p>
+                    <button type="button" className="lil-btn lil-btn-secondary" disabled={submitting}
+                      onClick={() => {
+                        const next = { ...valuesRef.current, photoUploadFailed: true };
+                        valuesRef.current = next;
+                        setValues(next);
+                        if (isLast) void submit(); else goNext();
+                      }}>Continuer sans photo</button>
+                  </div>
+                )}
+                </div>
               ) : (
                 <FieldControl
                   key={field.name}
